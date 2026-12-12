@@ -595,36 +595,49 @@ async function ensureBotProfile(token: string) {
     ]);
   } catch { }
 }
-/**
- * Conservative self-heal: Telegram only delivers `callback_query` updates when
- * the registered webhook explicitly allows them. Older registrations allowed
- * only message/my_chat_member, which silently broke every inline button.
- * Re-registers the SAME url + SAME derived secret, changing only allowed_updates.
- * Best-effort and throttled; never fails normal webhook processing.
- */
+// Repair only explicit subscriptions on this deployment. An empty list means
+// Telegram defaults, so replacing it with a short list would discard events.
 async function ensureWebhookUpdates(token: string, supabaseUrl: string) {
   if (Date.now() - webhookConfiguredAt < 6 * 60 * 60 * 1000) return;
   webhookConfiguredAt = Date.now();
   try {
-    const secret = await webhookSecret(token);
-    const info = await telegramJson(token, "getWebhookInfo").catch(() => null) as { url?: string } | null;
-    const currentUrl = typeof info?.url === "string" && info.url ? info.url : "";
-    const url = currentUrl || `${supabaseUrl.replace(/\/$/, "")}/functions/v1/telegram-webhook`;
+    const info = await telegramJson(token, "getWebhookInfo");
+    const url = `${supabaseUrl.replace(/\/$/, "")}/functions/v1/telegram-webhook`;
+    if (info?.url !== url || info.has_custom_certificate) return;
+
+    const current: unknown = info.allowed_updates;
+    if (
+      !Array.isArray(current) ||
+      current.length === 0 ||
+      !current.every((event) => typeof event === "string" && /^[a-z][a-z0-9_]*$/.test(event))
+    )
+      return;
+
+    // OFF stops admission in the handler. Never delete a subscription that
+    // another integration or administrator may have requested.
+    const required = [
+      "message",
+      "my_chat_member",
+      "callback_query",
+      ...(Deno.env.get("CARTEL_MEMBER_VERIFICATION_ENABLED") === "true"
+        ? ["chat_join_request"]
+        : []),
+    ];
+    const missing = required.filter((event) => !current.includes(event));
+    if (missing.length === 0) return;
+
     await telegramJson(token, "setWebhook", {
       url,
-      secret_token: secret,
-      allowed_updates: [
-        "message",
-        "my_chat_member",
-        "callback_query",
-        ...(Deno.env.get("CARTEL_MEMBER_VERIFICATION_ENABLED") === "true"
-          ? ["chat_join_request"]
-          : []),
-      ],
+      secret_token: await webhookSecret(token),
+      allowed_updates: [...current, ...missing],
+      ...(info.max_connections != null ? { max_connections: info.max_connections } : {}),
       drop_pending_updates: false,
     });
   } catch (err) {
-    console.error("[telegram-webhook] ensureWebhookUpdates", err instanceof Error ? err.message : "unknown error");
+    console.error(
+      "[telegram-webhook] ensureWebhookUpdates",
+      err instanceof Error ? err.message : "unknown error",
+    );
   }
 }
 

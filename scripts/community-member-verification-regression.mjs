@@ -402,7 +402,146 @@ function callbackContext(result = "correct") {
     },
   };
 }
+// Run the real registration routine with a fresh per-instance throttle and no network.
+const registrationStart = webhook.indexOf("async function ensureWebhookUpdates(");
+assert.ok(registrationStart >= 0);
+const registrationEnd = webhook.indexOf("\n}", registrationStart);
+assert.ok(registrationEnd > registrationStart);
+const registration = webhook.slice(registrationStart, registrationEnd + 2);
+const projectUrl = "https://fixture.invalid";
+const endpoint = projectUrl + "/functions/v1/telegram-webhook";
+const baseEvents = ["message", "my_chat_member", "callback_query"];
+async function registrationWrites(info, flag) {
+  const calls = [];
+  await compileBranch(registration + '\nawait ensureWebhookUpdates("fixture", projectUrl);', {
+    webhookConfiguredAt: 0,
+    projectUrl,
+    Deno: {
+      env: { get: (key) => (key === "CARTEL_MEMBER_VERIFICATION_ENABLED" ? flag : undefined) },
+    },
+    console: { error: () => {} },
+    webhookSecret: async () => "fixture-secret",
+    telegramJson: async (_token, method, body) => {
+      calls.push([method, body]);
+      if (method === "getWebhookInfo") {
+        if (info instanceof Error) throw info;
+        return info;
+      }
+      return true;
+    },
+  });
+  assert.equal(calls[0]?.[0], "getWebhookInfo");
+  return calls.slice(1);
+}
+function expectedWrite(events) {
+  return [
+    [
+      "setWebhook",
+      {
+        url: endpoint,
+        secret_token: "fixture-secret",
+        allowed_updates: events,
+        drop_pending_updates: false,
+      },
+    ],
+  ];
+}
+const subscriptionTests = [
+  [
+    "OFF heals missing callbacks without losing unrelated events",
+    async () => {
+      const events = Object.freeze(["poll", "message", "my_chat_member", "future_event"]);
+      for (const flag of [undefined, "false", "TRUE"]) {
+        assert.deepEqual(
+          await registrationWrites({ url: endpoint, allowed_updates: events }, flag),
+          expectedWrite([...events, "callback_query"]),
+        );
+      }
+    },
+  ],
+  [
+    "ON appends join requests once and retains custom subscriptions",
+    async () => {
+      const events = ["message_reaction", ...baseEvents, "poll"];
+      assert.deepEqual(
+        await registrationWrites(
+          { url: endpoint, allowed_updates: events, max_connections: 25 },
+          "true",
+        ),
+        [
+          [
+            "setWebhook",
+            { ...expectedWrite([...events, "chat_join_request"])[0][1], max_connections: 25 },
+          ],
+        ],
+      );
+    },
+  ],
+  [
+    "matching lists are left alone even when OFF inherits join requests",
+    async () => {
+      for (const flag of ["true", "false"]) {
+        assert.deepEqual(
+          await registrationWrites(
+            { url: endpoint, allowed_updates: ["poll", "chat_join_request", ...baseEvents] },
+            flag,
+          ),
+          [],
+        );
+      }
+      assert.deepEqual(
+        await registrationWrites({ url: endpoint, allowed_updates: baseEvents }, "false"),
+        [],
+      );
+    },
+  ],
+  [
+    "OFF retains an existing join subscription during callback repair",
+    async () => {
+      const events = ["chat_join_request", "message", "poll"];
+      assert.deepEqual(
+        await registrationWrites({ url: endpoint, allowed_updates: events }, "false"),
+        expectedWrite([...events, "my_chat_member", "callback_query"]),
+      );
+    },
+  ],
+  [
+    "unknown or default subscriptions never narrow to an explicit list",
+    async () => {
+      for (const allowed_updates of [
+        undefined,
+        null,
+        [],
+        "message",
+        ["message", null],
+        [" "],
+        ["poll", " message"],
+      ]) {
+        assert.deepEqual(await registrationWrites({ url: endpoint, allowed_updates }, "true"), []);
+      }
+    },
+  ],
+  [
+    "failed lookup, unregistered, foreign or custom certificate webhooks are left alone",
+    async () => {
+      for (const info of [
+        new Error("offline"),
+        null,
+        {},
+        ...["", "https://other.invalid/hook", undefined].map((url) => ({
+          url,
+          allowed_updates: ["poll"],
+        })),
+        { url: endpoint, allowed_updates: ["poll"], has_custom_certificate: true },
+      ]) {
+        assert.deepEqual(await registrationWrites(info, "true"), []);
+      }
+    },
+  ],
+];
+
 const behaviorTests = [
+  ...subscriptionTests,
   [
     "invite preparation requires a literal Telegram approval flag before saving",
     async () => {
