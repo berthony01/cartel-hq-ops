@@ -24,10 +24,10 @@ import { LegalFooter } from "@/components/cartel/LegalFooter";
  * imports: this route must render for anonymous visitors with zero private
  * data. All copy describes only currently shipped surfaces.
  */
-const BETA_URL = "https://t.me/PepeCartelHQBot";
+const BOT_URL = "https://t.me/PepeCartelHQBot";
 const TITLE = "CARTEL HQ — Launch command center for crypto project teams";
 const DESC =
-  "One private operating layer for crypto project teams: project identity, launch control, Telegram community operations, launch alerts, branded stickers, social missions and public discovery. Start free — 1 project and 1 Telegram community, no credit card required.";
+  "A public operating layer for crypto project teams: project identity, launch control, Telegram community operations, launch alerts, branded stickers, social missions and public discovery. Start free — 1 project and 1 Telegram community, no credit card required.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -72,7 +72,7 @@ function SeePlansCta({ className }: { className?: string }) {
 function BotLink() {
   return (
     <a
-      href={BETA_URL}
+      href={BOT_URL}
       target="_blank"
       rel="noopener noreferrer"
       className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-gold underline-offset-4 hover:underline"
@@ -104,16 +104,16 @@ const PILLARS: { outcome: string; title: string; body: string; items: { icon: Lu
   },
   {
     outcome: "Activate the community",
-    title: "Community Command",
+    title: "Your Communities",
     body: "Connect Telegram groups, automate welcomes, and schedule admin-controlled sticker drops into the groups you run.",
     items: [
       { icon: MessageSquare, label: "Welcome onboarding + Launch Watch CTA" },
-      { icon: Send, label: "Scheduled Sticker Drops" },
+      { icon: Send, label: "Scheduled stickers" },
     ],
   },
   {
     outcome: "Keep the brand consistent",
-    title: "Sticker Lab",
+    title: "Make Stickers",
     body: "Generate branded static and motion stickers with AI, review variations, and publish packs your community actually uses.",
     items: [
       { icon: Sticker, label: "Static + motion AI stickers" },
@@ -135,9 +135,9 @@ const PROOF = [
   "Project Profile",
   "Launch Control",
   "Launch Watch",
-  "Community Command",
-  "Sticker Lab",
-  "Sticker Drops",
+  "Your Communities",
+  "Make Stickers",
+  "Scheduled Stickers",
   "X Missions",
   "Cartel Network",
 ];
@@ -319,7 +319,7 @@ function LandingPage() {
                   authenticated, its official Telegram connected, and its official contract
                   registered by the authenticated project. None of these is an audit, a
                   safety guarantee, or an endorsement — and the platform never presents
-                  them as one.
+                  them as one. Scam Guard, Verified Caller, and dev-history badges are planned, not active, and are not part of Free or Pro today.
                 </p>
                 <Link
                   to="/network"
@@ -366,7 +366,7 @@ function LandingPage() {
             </article>
           </div>
           <p className="mt-4 text-xs text-muted-foreground">
-            Start on Free with no credit card. Signed-in owners manage their plan from HQ.
+            Start on Free with no credit card. Pro is listed at $49/month, but checkout has not yet been proven with a completed customer purchase. If the upgrade option is not shown in your account, Pro purchase is not open for that project yet. Do not pay anyone outside the signed-in billing page.
           </p>
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs font-semibold">
             <Link to="/partner-program" className="inline-flex min-h-11 items-center text-gold hover:underline">Offer services with CARTEL HQ</Link>
