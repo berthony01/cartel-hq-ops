@@ -1,0 +1,33 @@
+{
+  // Phase 3 preview draft only. This is an EXAMPLE, not a live config.
+  // Nothing deploys from this file. At preview time, after Bert approves
+  // creating the Cloudflare project, copy to wrangler.jsonc, set the
+  // final rebrand name, and confirm the compatibility date.
+  //
+  // Shape: TanStack Start SSR built by nitro cloudflare-module preset.
+  // That is a Cloudflare Worker plus static assets, free tier, not a
+  // static-only Pages site. See docs/TRANSFER_RUNBOOK.md.
+  //
+  // Build first: bun install --frozen-lockfile && bun run build
+  // Public build variables are set in the Cloudflare build environment
+  // by name only: VITE_SUPABASE_PROJECT_ID,
+  // VITE_WALLETCONNECT_PROJECT_ID, VITE_ROBINHOOD_TESTNET_RPC_URL,
+  // VITE_CARTEL_MEMBER_VERIFICATION_BACKEND_READY.
+  // No secret values in this file, ever. Supabase, Telegram, and Stripe
+  // secrets stay in the Supabase secret store. Backend never moves.
+  "name": "REPLACE-WITH-FINAL-REBRAND-NAME",
+  "main": ".output/server/index.mjs",
+  "compatibility_date": "2026-12-18",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".output/public",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  }
+  // No routes or custom domains here. Domain and DNS switch is the
+  // cutover step, separate Bert approval, with the rebrand.
+  // No cron triggers here. Scheduled jobs stay on Supabase scheduling
+  // so they fire once, never twice.
+}
