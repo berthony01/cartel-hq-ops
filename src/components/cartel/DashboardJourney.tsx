@@ -51,11 +51,9 @@ function JourneyRow({
         <span className="block text-sm font-semibold text-foreground [overflow-wrap:anywhere]">
           {stage.order}. {stage.title}
         </span>
-        {!complete ? (
-          <span className="mt-1 block text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
-             {blocked ? journeyStageGuidance(stage) : stage.detail ?? stage.description}
-          </span>
-        ) : null}
+        <span className="mt-1 block text-xs leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
+          {complete ? stage.detail ?? stage.description : blocked ? journeyStageGuidance(stage) : stage.detail ?? stage.description}
+        </span>
       </span>
       <span className="col-start-2 flex min-w-0 flex-col items-start gap-2 sm:col-start-3 sm:row-start-1 sm:items-end">
         <StatusBadge tone={complete ? "green" : isNext ? "gold" : "muted"}>
@@ -121,6 +119,10 @@ export function DashboardJourney({
 
   return (
     <div className="min-w-0">
+      <p className="mb-3 text-xs leading-relaxed text-muted-foreground">
+        {complete.length} of {journey.stages.length} checks done.
+        {remaining.length > 0 ? ` Still to do: ${remaining.map((stage) => stage.title).join(", ")}.` : " Nothing left on this checklist."}
+      </p>
       {complete.length > 0 ? (
         <div className="mb-2 border-b border-border-subtle pb-2">
           <Button
@@ -131,7 +133,7 @@ export function DashboardJourney({
             aria-controls="dashboard-completed-stages"
             onClick={() => setShowCompleted((value) => !value)}
           >
-            <span>{complete.length} completed {complete.length === 1 ? "stage" : "stages"}</span>
+            <span>Show the {complete.length} completed {complete.length === 1 ? "check" : "checks"}</span>
             <ChevronDown className={cn("size-4 transition-transform", showCompleted && "rotate-180")} aria-hidden="true" />
           </Button>
           {showCompleted ? (

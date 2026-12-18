@@ -342,7 +342,7 @@ function BrandKitPage() {
               <p className="type-eyebrow text-gold">Creative source of truth</p>
               <h2 id="brand-command-title" className="mt-2 font-display text-2xl uppercase leading-none text-foreground sm:text-3xl [overflow-wrap:anywhere]">
                 {form.brand_name.trim() || workspace?.name || "Project identity"}
-                {form.ticker.trim() ? <span className="ml-2 text-gold">{form.ticker}</span> : null}
+                {form.ticker.trim() ? <span className="ml-2 text-gold">{form.ticker}</span> : <span className="ml-2 text-muted-foreground">No ticker set</span>}
               </h2>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
                 The identity, voice and visual rules Sticker Lab uses when creating for this project. Files remain in Asset Vault; this page defines how they should be used.
@@ -410,7 +410,7 @@ function BrandKitPage() {
                   <Input
                     id="ticker"
                     className="mt-2 min-h-11"
-                    placeholder="$PCART"
+                    placeholder="No ticker yet"
                     value={form.ticker}
                     onChange={(e) => set({ ticker: e.target.value })}
                   />
@@ -638,6 +638,9 @@ function BrandKitPage() {
                 <p className="mt-1 text-xs text-muted-foreground">
                   Pick up to {MAX_CANONICAL_REFERENCES} files already in Asset Vault. Selecting
                   here only records the reference — no file is uploaded or copied.
+                  {selectedCanonicalCount === 0 && brandAssets.length > 0
+                    ? " None selected yet. Selecting marks the files Sticker Lab should copy for character consistency. This is separate from your Project Profile logo."
+                    : ""}
                 </p>
                 {assetsQuery.isLoading ? (
                   <p className="mt-4 text-xs text-muted-foreground">Loading project references…</p>

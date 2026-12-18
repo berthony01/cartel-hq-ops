@@ -73,10 +73,20 @@ function deliveryTone(status: string): string {
   return "text-muted-foreground";
 }
 
+function plainStatus(status: string): string {
+  return STATUS_LABELS[status] ?? status.replace(/[_-]+/g, " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
+}
+
+function isHistoryRow(row: { status: string; lastMessageAt: string }): boolean {
+  if (row.status === "RESOLVED") return true;
+  const at = new Date(row.lastMessageAt).getTime();
+  return Number.isFinite(at) && Date.now() - at > 30 * 24 * 60 * 60 * 1000;
+}
+
 function formatWhen(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  return date.toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
 /** User-safe copy for bounded Inbox failure reasons. */
@@ -165,8 +175,16 @@ function InboxList({
       ) : rows.length === 0 ? (
         <MiniAppMessage title="No conversations" description="Nothing matches this filter right now." />
       ) : (
+        <div className="flex flex-col gap-4">
+          {[
+            { label: "Current conversations", items: rows.filter((row) => !isHistoryRow(row)) },
+            { label: "History", items: rows.filter((row) => isHistoryRow(row)) },
+          ].filter((group) => group.items.length > 0).map((group) => (
+          <div key={group.label} className="flex flex-col gap-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{group.label}</p>
+            {group.label === "History" ? <p className="text-xs text-muted-foreground">Resolved or no message in over 30 days. Kept for reference.</p> : null}
         <ul className="flex flex-col gap-2">
-          {rows.map((row) => (
+          {group.items.map((row) => (
             <li key={row.conversationId} className="min-w-0">
               <button
                 type="button"
@@ -176,7 +194,7 @@ function InboxList({
                 <span className="min-w-0 flex-1">
                   <span className="flex min-w-0 items-center gap-2">
                     <span className="truncate font-mono text-xs font-semibold text-foreground">
-                      {row.memberRef}
+                      Member reference {row.memberRef}
                     </span>
                     {row.contactStatus === "BLOCKED" ? (
                       <span className="shrink-0 text-[10px] uppercase text-signal">Blocked</span>
@@ -189,12 +207,15 @@ function InboxList({
                     {formatWhen(row.lastMessageAt)}
                   </span>
                 </span>
-                <StatusBadge tone={statusTone(row.status)}>{STATUS_LABELS[row.status] ?? row.status}</StatusBadge>
+                <StatusBadge tone={statusTone(row.status)}>{plainStatus(row.status)}</StatusBadge>
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               </button>
             </li>
           ))}
         </ul>
+          </div>
+          ))}
+        </div>
       )}
     </MiniAppPanel>
   );
@@ -375,8 +396,8 @@ function InboxThread({
       {back}
       <MiniAppPanel heading="Conversation">
         <div className="flex min-w-0 items-center justify-between gap-2">
-          <p className="truncate font-mono text-sm font-semibold text-foreground">{convo.memberRef}</p>
-          <StatusBadge tone={statusTone(convo.status)}>{STATUS_LABELS[convo.status] ?? convo.status}</StatusBadge>
+          <p className="truncate font-mono text-sm font-semibold text-foreground">Member reference {convo.memberRef}</p>
+          <StatusBadge tone={statusTone(convo.status)}>{plainStatus(convo.status)}</StatusBadge>
         </div>
         <p className="mt-1 text-[11px] text-muted-foreground">
           {convo.category}

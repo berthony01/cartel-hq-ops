@@ -34,6 +34,11 @@ import {
  * No start, close, end, cancel, resurface, Mission Control or X-connect controls.
  */
 
+function plain(value: string): string {
+  const words = value.replace(/[_-]+/g, " ").trim().toLowerCase();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : "Not recorded";
+}
+
 const fmt = (v: number | null | undefined) => (typeof v === "number" ? v.toLocaleString() : "—");
 const when = (v: string | null | undefined) => (v ? new Date(v).toLocaleString() : "—");
 
@@ -128,7 +133,7 @@ function MissionCard({ m }: { m: PartnerMission }) {
             </a>
           ) : null}
         </div>
-        <StatusBadge tone={m.status === "LIVE" ? "green" : "muted"}>{m.status}</StatusBadge>
+        <StatusBadge tone={m.status === "LIVE" ? "green" : "muted"}>{plain(m.status)}</StatusBadge>
       </div>
       <dl className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-5">
         {(["views", "likes", "replies", "reposts", "bookmarks"] as const).map((k) => (
@@ -149,8 +154,8 @@ function MissionCard({ m }: { m: PartnerMission }) {
           <ul className="flex flex-col gap-1">
             {m.timeline.map((e, i) => (
               <li key={i} className="flex justify-between gap-2">
-                <span>{e.event_type} #{e.sequence_no}</span>
-                <span className="text-muted-foreground">{e.state} · {when(e.finished_at ?? e.due_at)}</span>
+                <span>{plain(e.event_type)} · step {e.sequence_no}</span>
+                <span className="text-muted-foreground">{plain(e.state)} · {when(e.finished_at ?? e.due_at)}</span>
               </li>
             ))}
           </ul>

@@ -1896,10 +1896,12 @@ function LaunchControlPage() {
                         </span>
                       </div>
                       <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                        {LAUNCH_STATUS_HELP[status]}
+                        {status === "LAUNCH_APPROACHING" && !scheduleReady
+                          ? "No launch schedule is saved yet, so this launch is not approaching and nothing is confirmed. Set the schedule first."
+                          : LAUNCH_STATUS_HELP[status]}
                       </p>
                     </div>
-                    <StatusBadge tone={STATUS_TONE[status]}><span>{LAUNCH_STATUS_LABELS[status]}</span></StatusBadge>
+                    <StatusBadge tone={status === "LAUNCH_APPROACHING" && !scheduleReady ? "muted" : STATUS_TONE[status]}><span>{status === "LAUNCH_APPROACHING" && !scheduleReady ? "Schedule not set" : LAUNCH_STATUS_LABELS[status]}</span></StatusBadge>
                   </div>
                 }
                 facts={

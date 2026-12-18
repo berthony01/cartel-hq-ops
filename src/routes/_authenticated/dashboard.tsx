@@ -268,6 +268,7 @@ function HqDashboard() {
   if (autoPaused > 0) attention.push({ id: "auto-paused", text: `${autoPaused} drop schedule${autoPaused === 1 ? " was" : "s were"} auto-paused after repeated failures.`, to: "/distribution", action: "Review schedules", severity: "warning" });
   if (failedEvents > 0) attention.push({ id: "failed", text: `${failedEvents} recent drop event${failedEvents === 1 ? "" : "s"} did not send successfully.`, to: "/distribution", action: "Review activity", severity: "warning" });
   if (primaryLaunch && nextStatus === "LAUNCH_APPROACHING" && !scheduleSet) attention.push({ id: "schedule", text: "The launch cannot advance to Launch Approaching until a schedule is set.", to: "/launch-control", action: "Set schedule", severity: "warning" });
+  if (primaryLaunch && approachingWithoutSchedule) attention.push({ id: "schedule-missing", text: "This launch has no schedule set. Set a launch time or window so countdowns can run.", to: "/launch-control", action: "Set schedule", severity: "warning" });
   if (primaryLaunch && status === "CONTRACT_PENDING" && !contractRegistered) attention.push({ id: "contract", text: "The launch is at Contract Pending and no official contract address is registered.", to: "/launch-control", action: "Register contract", severity: "warning" });
   const criticalAttention = attention.filter((item) => item.severity === "critical");
   const criticalCount = criticalAttention.length;
