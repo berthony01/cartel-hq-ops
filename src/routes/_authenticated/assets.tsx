@@ -144,8 +144,8 @@ function AssetsPage() {
   return (
     <div className="space-y-6 sm:space-y-8">
       <PageHeader
-        eyebrow="Module"
-        title="Asset Vault"
+        eyebrow="Your saved files"
+        title="Your Files"
         description="Asset Vault is this project’s source of truth for actual image files. Brand Kit stores creative rules, not separate copies, and Sticker Lab reuses applicable files from here. Files stay private; previews and downloads use short-lived signed links."
         status={workspace ? workspace.name : "No project"}
       />

@@ -320,8 +320,8 @@ function BrandKitPage() {
   return (
     <div className="space-y-6 pb-24 sm:space-y-8 lg:pb-0">
       <PageHeader
-        eyebrow="Module"
-        title="Brand Kit"
+        eyebrow="Brand basics"
+        title="Logo and Colors"
         description="Brand Kit holds this project's creative rules — identity, colour, type, links and AI style guidance. Actual files live in Asset Vault. Sticker Lab uses this Brand Kit when one is saved and can reuse Asset Vault references."
         status={workspace ? workspace.name : "No project"}
       />

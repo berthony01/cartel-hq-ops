@@ -33,7 +33,7 @@ export function PageHeader({
           </p>
         ) : null}
         <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-          <h1 className="min-w-0 font-display text-[2rem] uppercase leading-[0.95] text-foreground [overflow-wrap:anywhere] sm:text-[2.5rem] lg:text-5xl">
+          <h1 className="min-w-0 font-display text-[1.65rem] uppercase leading-[0.95] text-foreground [hyphens:none] [overflow-wrap:normal] [word-break:normal] sm:text-[2.5rem] lg:text-5xl">
             {title}
           </h1>
           {status ? (

@@ -45,12 +45,12 @@ export type NavSection = {
 
 export const NAV_SECTIONS: NavSection[] = [
   {
-    label: "Command",
+    label: "Start here",
     items: [
-      { label: "HQ", to: "/dashboard", icon: LayoutDashboard, mobilePrimary: true },
+      { label: "Home", to: "/dashboard", icon: LayoutDashboard, mobilePrimary: true },
       { label: "Project Profile", to: "/project-profile", icon: IdCard },
       {
-        label: "Launch Control",
+        label: "Launch",
         to: "/launch-control",
         icon: Rocket,
         mobilePrimary: true,
@@ -59,52 +59,53 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    label: "Community",
+    label: "Telegram",
     items: [
       {
-        label: "Community Command Center",
+        label: "Your Communities",
         to: "/telegram",
         icon: MessageSquare,
         mobilePrimary: true,
         mobileLabel: "Community",
       },
-
-      { label: "Sticker Drops", to: "/distribution", icon: Send, subordinate: true },
+      { label: "Scheduled Stickers", to: "/distribution", icon: Send, subordinate: true },
     ],
   },
   {
     label: "Create",
     items: [
       {
-        label: "Sticker Lab",
+        label: "Make Stickers",
         to: "/sticker-lab",
         icon: Sticker,
         mobilePrimary: true,
-        mobileLabel: "Lab",
+        mobileLabel: "Stickers",
       },
-      { label: "Brand Kit", to: "/brand-kit", icon: Palette },
-      { label: "Assets", to: "/assets", icon: FolderLock },
+      { label: "Logo and Colors", to: "/brand-kit", icon: Palette, subordinate: true },
+      { label: "Your Files", to: "/assets", icon: FolderLock, subordinate: true },
     ],
   },
   {
-    label: "Network",
+    label: "Discover",
     items: [
-      { label: "My Watchlist", to: "/watchlist", icon: Eye },
-      { label: "Partners", to: "/partners", icon: Handshake },
-      { label: "Cartel Network", to: "/network", icon: Globe, external: true },
-      { label: "Documentation", to: "/docs", icon: BookOpen, external: true },
+      { label: "Public Projects", to: "/network", icon: Globe, external: true },
+      { label: "My Watchlist", to: "/watchlist", icon: Eye, subordinate: true },
+      { label: "Partners", to: "/partners", icon: Handshake, subordinate: true },
     ],
   },
   {
-    label: "Settings",
-    items: [{ label: "Settings & Billing", to: "/settings", icon: Settings }],
+    label: "Help and settings",
+    items: [
+      { label: "Settings and Billing", to: "/settings", icon: Settings },
+      { label: "Help Guides", to: "/docs", icon: BookOpen, external: true, subordinate: true },
+    ],
   },
   {
     label: "Owner Tools",
     items: [
       { label: "Owner Console", to: "/admin", icon: ShieldHalf, ownerOnly: true },
-      { label: "Testnet Lab", to: "/chain-launcher", icon: FlaskConical, ownerOnly: true },
-      { label: "Mainnet Deployment", to: "/mainnet-canary", icon: Radiation, ownerOnly: true },
+      { label: "Test Launch", to: "/chain-launcher", icon: FlaskConical, ownerOnly: true },
+      { label: "Mainnet Launch", to: "/mainnet-canary", icon: Radiation, ownerOnly: true },
     ],
   },
 ];

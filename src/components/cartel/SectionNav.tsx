@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, CircleDot, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -56,6 +56,7 @@ export function SectionNav({
 }) {
   const controlled = activeId !== undefined && !!onChange;
   const [scrollActive, setScrollActive] = useState<string | null>(items[0]?.id ?? null);
+  const navRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (controlled) return; // controlled mode does no scroll-spy at all
@@ -79,6 +80,13 @@ export function SectionNav({
   }, [items, controlled]);
 
   const active = controlled ? activeId : scrollActive;
+
+  // Keep the active tab visible in the phone scroll row so sections such as
+  // Deploy and Contract are never hidden off-screen without a hint.
+  useEffect(() => {
+    const el = navRef.current?.querySelector<HTMLElement>('[aria-current="true"]');
+    el?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+  }, [active]);
 
   const go = (id: string) => {
     if (controlled) {
@@ -105,7 +113,11 @@ export function SectionNav({
           Profile studio
         </p>
       ) : null}
+      <p className="px-2 pb-1 text-[11px] font-medium text-muted-foreground sm:hidden" aria-hidden="true">
+        Swipe sideways for more sections
+      </p>
       <nav
+        ref={navRef}
         aria-label={label}
         className={cn(
           "no-scrollbar flex gap-1 overflow-x-auto",

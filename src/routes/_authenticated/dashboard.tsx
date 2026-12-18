@@ -350,8 +350,8 @@ function HqDashboard() {
           <div className="flex min-w-0 items-start gap-3">
             <Sparkles className="mt-0.5 size-5 shrink-0 text-gold" aria-hidden="true" />
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-foreground">New here? Take the guided setup.</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">Choose your launch path and follow the setup steps that fit this project.</p>
+              <p className="text-sm font-semibold text-foreground">New here? Follow the setup checklist below.</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">One checklist, in order. The next action on this page always matches it.</p>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -360,7 +360,7 @@ function HqDashboard() {
             </Button>
             <Button asChild size="sm" className="min-h-11">
               <Link to="/onboarding">
-                Start guided setup
+                Open setup guide
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </Button>
@@ -460,7 +460,7 @@ function HqDashboard() {
                 </div>
                 <div className="border-t border-gold/25 bg-surface-raised/55 p-5 sm:p-6 lg:border-l lg:border-t-0">
                   <div className="flex items-center gap-2 text-gold"><CircleDot className="size-4" aria-hidden="true" /><p className="type-meta">Next required action</p></div>
-                   {journeyQuery.isPending ? <p className="mt-4 text-sm text-muted-foreground">Checking project journey…</p> : journeyQuery.isError ? <div className="mt-4"><p className="text-sm text-muted-foreground">The next action is unavailable right now.</p><Button size="sm" variant="outline" className="mt-3 min-h-11" onClick={() => void journeyQuery.refetch()}><RefreshCw className="size-4" aria-hidden="true" />Retry</Button></div> : journey ? <><h3 className="mt-4 text-xl font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">{journeyBlocked && blockedStage ? blockedStage.title : journey.nextAction.headline}</h3><p className="mt-2 text-xs leading-relaxed text-muted-foreground">{journeyBlocked && blockedStage ? journeyStageGuidance(blockedStage) : journey.nextAction.explanation}</p>{dominantStage ? <JourneyLink stage={dominantStage} primaryLaunchId={journey.primaryLaunchId} label={journeyBlocked ? (dominantStage.reviewLabel ?? `Review ${dominantStage.title}`) : dominantStage.actionLabel} linkClassName={cn(buttonVariants({ variant: journeyBlocked ? "outline" : "default" }), "mt-5 h-auto min-h-11 w-full min-w-0 whitespace-normal text-center")} /> : journey.allComplete ? <Button asChild variant="outline" className="mt-5 min-h-11 w-full"><Link to={communityOnly ? "/telegram" : "/launch-control"}>{communityOnly ? "Open Community Command" : "Review Launch Control"}<ArrowRight className="size-4" aria-hidden="true" /></Link></Button> : null}</> : null}
+                   {journeyQuery.isPending ? <p className="mt-4 text-sm text-muted-foreground">Checking project journey…</p> : journeyQuery.isError ? <div className="mt-4"><p className="text-sm text-muted-foreground">The next action is unavailable right now.</p><Button size="sm" variant="outline" className="mt-3 min-h-11" onClick={() => void journeyQuery.refetch()}><RefreshCw className="size-4" aria-hidden="true" />Retry</Button></div> : journey ? <><h3 className="mt-4 text-xl font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">{journeyBlocked && blockedStage ? blockedStage.title : journey.nextAction.headline}</h3><p className="mt-2 text-xs leading-relaxed text-muted-foreground">{journeyBlocked && blockedStage ? journeyStageGuidance(blockedStage) : journey.nextAction.explanation}</p>{dominantStage ? <JourneyLink stage={dominantStage} primaryLaunchId={journey.primaryLaunchId} label={journeyBlocked ? (dominantStage.reviewLabel ?? `Review ${dominantStage.title}`) : dominantStage.actionLabel} linkClassName={cn(buttonVariants({ variant: journeyBlocked ? "outline" : "default" }), "mt-5 h-auto min-h-11 w-full min-w-0 whitespace-normal text-center")} /> : journey.allComplete ? <Button asChild variant="outline" className="mt-5 min-h-11 w-full"><Link to={communityOnly ? "/telegram" : "/launch-control"}>{communityOnly ? "Open Your Communities" : "Review Launch"}<ArrowRight className="size-4" aria-hidden="true" /></Link></Button> : null}</> : null}
                 </div>
               </div>
             )}
@@ -469,7 +469,7 @@ function HqDashboard() {
           <section aria-label="Live project metrics" className="grid gap-3 md:grid-cols-3 [&>*]:min-w-0">
              {!communityOnly ? <MetricSurface icon={Radio} label="Launch Watch" value={watchValue} detail={watchDetail} status={watchStatus} tone={watchPending || watchUnavailable || !watchToken ? "muted" : "green"} to="/launch-control" /> : null}
              <MetricSurface icon={Users} label="Communities" value={communityValue} detail={communityDetail} status={communityStatus} tone={telegramQuery.isPending || telegramQuery.isError || groupCount === 0 ? "muted" : healthyGroups === groupCount ? "green" : "gold"} to="/telegram" />
-             <MetricSurface icon={Send} label="Sticker Drops" value={dropValue} detail={dropDetail} status={dropStatus} tone={dropsQuery.isPending || dropsQuery.isError ? "muted" : killSwitch ? "red" : activeSchedules > 0 ? "green" : "muted"} to="/distribution" />
+             <MetricSurface icon={Send} label="Scheduled stickers" value={dropValue} detail={dropDetail} status={dropStatus} tone={dropsQuery.isPending || dropsQuery.isError ? "muted" : killSwitch ? "red" : activeSchedules > 0 ? "green" : "muted"} to="/distribution" />
           </section>
 
           <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
@@ -477,13 +477,9 @@ function HqDashboard() {
               <ProjectJourneyPanel workspaceId={workspaceId} />
             </Section>
             <div className="grid content-start gap-4">
-              <Section variant="surface" title="Operator focus" leading={<Activity className="size-4" aria-hidden="true" />} contentClassName="space-y-3">
-                <p className="text-sm font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">{criticalCount > 0 ? `${criticalCount} critical ${criticalCount === 1 ? "item needs" : "items need"} immediate action.` : attention.length > 0 ? `${attention.length} operational ${attention.length === 1 ? "item needs" : "items need"} review.` : journey?.allComplete ? (communityOnly ? "Project foundation is ready." : "Launch foundation is ready.") : dominantStage ? dominantStage.title : "Keep the project journey moving."}</p>
-                 <p className="text-xs leading-relaxed text-muted-foreground">{criticalCount > 0 ? "Critical items affect your watchers or live operations — resolve them first, then follow the prioritized next action." : attention.length > 0 ? "Resolve operational warnings before routine work. The prioritized action is the authoritative next project step." : journeyBlocked && blockedStage ? journeyStageGuidance(blockedStage) : journey?.nextAction.explanation ?? "Live project state will guide the next action when available."}</p>
-              </Section>
               <Section variant="surface" title="Live operations" leading={<Clock3 className="size-4" aria-hidden="true" />} contentClassName="divide-y divide-border-subtle">
                  <InlineRow leading={<Users className="size-4" aria-hidden="true" />} title="Communities" subtitle={communityDetail} trailing={<StatusBadge tone={!telegramQuery.isPending && !telegramQuery.isError && healthyGroups > 0 ? "green" : "muted"}>{communityValue}</StatusBadge>} />
-                 <InlineRow leading={<Send className="size-4" aria-hidden="true" />} title="Sticker Drops" subtitle={dropDetail} trailing={<StatusBadge tone={dropsQuery.isPending || dropsQuery.isError ? "muted" : killSwitch ? "red" : activeSchedules > 0 ? "green" : "muted"}>{dropValue}</StatusBadge>} />
+                 <InlineRow leading={<Send className="size-4" aria-hidden="true" />} title="Scheduled stickers" subtitle={dropDetail} trailing={<StatusBadge tone={dropsQuery.isPending || dropsQuery.isError ? "muted" : killSwitch ? "red" : activeSchedules > 0 ? "green" : "muted"}>{dropValue}</StatusBadge>} />
                 <InlineRow leading={<Sticker className="size-4" aria-hidden="true" />} title="Sticker packs" subtitle={packsQuery.isError ? "Pack state unavailable." : packTotal === 0 ? "No packs created yet." : `${packTotal} pack${packTotal === 1 ? "" : "s"} in this project.`} trailing={<StatusBadge tone={packTotal > 0 ? "green" : "muted"}>{packsQuery.isPending ? "—" : packsQuery.isError ? "Unavailable" : packTotal}</StatusBadge>} />
               </Section>
             </div>
@@ -495,8 +491,8 @@ function HqDashboard() {
             </Section>
           ) : null}
 
-          <Section variant="surface" title="Recent packs" actions={<Button asChild size="sm" variant="outline" className="min-h-11"><Link to="/sticker-lab">Open Lab</Link></Button>} contentClassName="space-y-1">
-             {packsQuery.isPending ? <p className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="size-4 animate-spin" aria-hidden="true" />Loading packs…</p> : packsQuery.isError ? <p className="text-xs text-muted-foreground">Recent packs are unavailable right now.</p> : recentPacks.length === 0 ? <EmptyState icon={PackageOpen} title="No packs yet" description="Sticker packs saved from Sticker Lab appear here for this project." action={<Button asChild size="sm" variant="outline" className="min-h-11"><Link to="/sticker-lab">Open Sticker Lab</Link></Button>} /> : recentPacks.map((pack) => <InlineRow key={pack.id} leading={<Sticker className="size-4" aria-hidden="true" />} title={pack.title} subtitle={`${pack.pack_size} stickers · ${pack.theme}`} trailing={<StatusBadge tone={String(pack.status ?? "").toLowerCase().includes("publish") ? "green" : "muted"}>{pack.status}</StatusBadge>} />)}
+          <Section variant="surface" title="Recent packs" actions={<Button asChild size="sm" variant="outline" className="min-h-11"><Link to="/sticker-lab">Make stickers</Link></Button>} contentClassName="space-y-1">
+             {packsQuery.isPending ? <p className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="size-4 animate-spin" aria-hidden="true" />Loading packs…</p> : packsQuery.isError ? <p className="text-xs text-muted-foreground">Recent packs are unavailable right now.</p> : recentPacks.length === 0 ? <EmptyState icon={PackageOpen} title="No packs yet" description="Sticker packs you save appear here for this project." action={<Button asChild size="sm" variant="outline" className="min-h-11"><Link to="/sticker-lab">Make stickers</Link></Button>} /> : recentPacks.map((pack) => <InlineRow key={pack.id} leading={<Sticker className="size-4" aria-hidden="true" />} title={pack.title} subtitle={`${pack.pack_size} stickers · ${pack.theme}`} trailing={<StatusBadge tone={String(pack.status ?? "").toLowerCase().includes("publish") ? "green" : "muted"}>{pack.status}</StatusBadge>} />)}
           </Section>
         </>
       )}

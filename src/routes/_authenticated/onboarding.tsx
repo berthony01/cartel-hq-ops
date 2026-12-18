@@ -39,7 +39,7 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
       {
         name: "description",
         content:
-          "Guided setup for a Cartel HQ project: choose your goal, then follow identity, community and launch steps that fit it.",
+          "Setup guide for a Cartel HQ project: the same checklist, in the same order, as your Home page.",
       },
     ],
   }),
@@ -258,7 +258,7 @@ function OnboardingPage() {
       <PageHeader
         eyebrow="Guided setup"
         title="Get your project running"
-        description="Choose your goal, then follow the steps that fit it. Each step opens where the work happens — this guide tracks your progress live."
+        description="One checklist, in order, matching your Home page. Each step opens where the work happens and progress updates live."
         status="Private Beta"
       />
 
