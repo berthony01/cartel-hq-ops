@@ -1136,6 +1136,10 @@ function LaunchControlPage() {
         : null,
     [selectedIsCanonicalPcart, pcartSignerQuery.data, pcartSafeReady, deploymentEvidenceQuery.data],
   );
+  // One next action, in order: setup readiness first. While a setup action
+  // is outstanding, the lifecycle step below is upcoming, not competing.
+  // Wait for the signer query to settle so a false signer action never shows.
+  const setupNext = pcartSignerQuery.isPending ? null : (pcartReadiness?.next ?? null);
   // ---- PCART P2: authoritative readiness/control + production draft (read-only) ----
   const pcartProdReadinessQuery = useQuery({
     queryKey: pcartReadinessQueryKey(selected?.id ?? "none"),
@@ -1941,10 +1945,15 @@ function LaunchControlPage() {
                 }
                 action={
                   <div className="min-w-0">
-                    <p className="type-eyebrow text-gold">{next ? "Next lifecycle action" : "Current step"}</p>
-                    <h3 className="mt-3 min-w-0 text-xl font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
+                    <p className="type-eyebrow text-gold">{setupNext && next ? "Then · Lifecycle step (upcoming)" : next ? "Next lifecycle action" : "Current step"}</p>
+                    <h3 className={`mt-3 min-w-0 text-xl font-semibold leading-snug [overflow-wrap:anywhere] ${setupNext && next ? "text-muted-foreground" : "text-foreground"}`}>
                       {next ? NEXT_ACTION_GUIDE[status].nextAction : NEXT_ACTION_GUIDE[status].current}
                     </h3>
+                    {setupNext && next ? (
+                      <p className="mt-2 rounded-md border border-gold/25 bg-gold/5 p-3 text-xs leading-relaxed text-foreground">
+                        Order: first, {setupNext.action.charAt(0).toLowerCase() + setupNext.action.slice(1)}. Then this lifecycle step: {NEXT_ACTION_GUIDE[status].nextAction.charAt(0).toLowerCase() + NEXT_ACTION_GUIDE[status].nextAction.slice(1)}.
+                      </p>
+                    ) : null}
                     <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{NEXT_ACTION_GUIDE[status].means}</p>
                     {blockedReason ? (
                       <p className="mt-4 rounded-md border border-border-subtle bg-background/40 p-3 text-xs leading-relaxed text-muted-foreground">
@@ -1952,11 +1961,11 @@ function LaunchControlPage() {
                       </p>
                     ) : null}
                     {next && canManage && blockedReason ? (
-                      <Button className="mt-4 min-h-11 w-full whitespace-normal" onClick={() => selectSection(next === "LAUNCH_APPROACHING" ? "lc-schedule" : "lc-contract")}>
+                      <Button variant={setupNext ? "outline" : "default"} className="mt-4 min-h-11 w-full whitespace-normal" onClick={() => selectSection(next === "LAUNCH_APPROACHING" ? "lc-schedule" : "lc-contract")}>
                         {next === "LAUNCH_APPROACHING" ? "Open Schedule" : "Open Deploy & Contract"}
                       </Button>
                     ) : next && canManage ? (
-                      <Button className="mt-4 min-h-11 w-full whitespace-normal" disabled={transitionMutation.isPending} onClick={() => transitionMutation.mutate(next)}>
+                      <Button variant={setupNext ? "outline" : "default"} className="mt-4 min-h-11 w-full whitespace-normal" disabled={transitionMutation.isPending} onClick={() => transitionMutation.mutate(next)}>
                         {transitionMutation.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
                         {TRANSITION_BUTTON_LABEL[status]}
                       </Button>

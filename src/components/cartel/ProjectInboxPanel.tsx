@@ -101,9 +101,17 @@ function formatWhen(value: string | null | undefined): string {
   return date.toLocaleString(undefined, {
     month: "short",
     day: "numeric",
+    year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+/** Older than 30 days with no recent message: history, not current work. */
+function isConversationHistory(lastMessageAt: string | null | undefined): boolean {
+  if (!lastMessageAt) return false;
+  const at = new Date(lastMessageAt).getTime();
+  return Number.isFinite(at) && Date.now() - at > 30 * 24 * 60 * 60 * 1000;
 }
 
 function statusTone(status: string): "gold" | "green" | "red" | "muted" {
@@ -653,8 +661,23 @@ export function ProjectInboxPanel({
 
               </div>
             ) : (
-              <ul className="flex flex-col gap-2" aria-label="Inbox conversations">
-                {conversations.map((c) => {
+              <div className="flex flex-col gap-4">
+                {[
+                  { label: "Current conversations", items: conversations.filter((c) => !isConversationHistory(c.last_message_at)) },
+                  { label: "History", items: conversations.filter((c) => isConversationHistory(c.last_message_at)) },
+                ].filter((group) => group.items.length > 0).map((group) => (
+                <div key={group.label} className="flex flex-col gap-2">
+                  <div>
+                    <p className="type-eyebrow text-muted-foreground">{group.label}</p>
+                    {group.label === "History" ? (
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                        No message in over 30 days. Kept for reference, not current work. Member
+                        references are privacy codes, never Telegram names or user ids.
+                      </p>
+                    ) : null}
+                  </div>
+              <ul className="flex flex-col gap-2" aria-label={`Inbox ${group.label.toLowerCase()}`}>
+                {group.items.map((c) => {
                   const selected = c.conversation_id === selectedConversationId;
                   return (
                     <li key={c.conversation_id} className="min-w-0">
@@ -671,7 +694,7 @@ export function ProjectInboxPanel({
                       >
                         <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
                           <span className="min-w-0 truncate font-display text-base uppercase leading-tight text-foreground">
-                            Member {c.member_ref}
+                            Member reference {c.member_ref}
                           </span>
                           <span className="shrink-0 type-helper text-muted-foreground">
                             {formatWhen(c.last_message_at)}
@@ -704,6 +727,9 @@ export function ProjectInboxPanel({
                   );
                 })}
               </ul>
+                </div>
+                ))}
+              </div>
             )}
           </Section>
         </div>
@@ -756,7 +782,7 @@ export function ProjectInboxPanel({
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="min-w-0 text-sm font-semibold text-foreground">
-                        Member {detail.member_ref}
+                        Member reference {detail.member_ref}
                       </h3>
                       <span className="text-[11px] text-muted-foreground">
                         Opened {formatWhen(detail.opened_at)}

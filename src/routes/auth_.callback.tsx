@@ -72,7 +72,12 @@ function AuthCallbackPage() {
         }
 
         if (!active) return;
-        navigate({ to: "/dashboard", replace: true });
+        const isRecovery = type === "recovery" || hash.get("type") === "recovery";
+        if (isRecovery) {
+          navigate({ to: "/auth", search: { mode: "update-password" as const }, replace: true });
+        } else {
+          navigate({ to: "/dashboard", replace: true });
+        }
       } catch (err) {
         if (!active) return;
         setError(err instanceof Error ? err.message : "Could not complete confirmation.");

@@ -245,6 +245,9 @@ function HqDashboard() {
   const nextStatus = status ? nextLaunchStatus(status) : null;
   const contractRegistered = Boolean(primaryLaunch?.official_contract_address);
   const scheduleSet = primaryLaunch ? hasSchedule(primaryLaunch) : false;
+  // Truth fix: a launch record can sit at LAUNCH_APPROACHING with no schedule
+  // saved. Never present that as approaching or confirmed.
+  const approachingWithoutSchedule = status === "LAUNCH_APPROACHING" && !scheduleSet;
   const journey = journeyQuery.data ?? null;
   // Read-only display: do not hide existing launch obligations or infer an
   // absent launch from an unavailable query.
@@ -444,15 +447,15 @@ function HqDashboard() {
                       <h2 id="active-launch-heading" className="mt-2 font-display text-4xl uppercase leading-none text-foreground [overflow-wrap:anywhere] sm:text-5xl">{primaryLaunch.token_name}</h2>
                       <p className="mt-2 text-sm text-muted-foreground [overflow-wrap:anywhere]">{primaryLaunch.ticker} · {primaryLaunch.chain}</p>
                     </div>
-                    <StatusBadge tone={STATUS_TONE[status!]}><span>{LAUNCH_STATUS_LABELS[status!]}</span></StatusBadge>
+                    <StatusBadge tone={approachingWithoutSchedule ? "muted" : STATUS_TONE[status!]}><span>{approachingWithoutSchedule ? "Schedule not set" : LAUNCH_STATUS_LABELS[status!]}</span></StatusBadge>
                   </div>
-                  <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">{LAUNCH_STATUS_HELP[status!]}</p>
+                  <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">{approachingWithoutSchedule ? "No launch schedule is saved yet, so this launch is not approaching and nothing is confirmed. Set the schedule in Launch Control first." : LAUNCH_STATUS_HELP[status!]}</p>
                   <dl className="mt-6 grid gap-4 border-t border-border-subtle pt-4 sm:grid-cols-3">
                     <Fact label="Schedule" value={scheduleSummary(primaryLaunch)} />
                      <Fact label="Launch Watch" value={watchPending || watchUnavailable || !watchToken ? watchValue : `${watchValue} active`} />
                     <Fact label="Official contract" value={contractRegistered ? "Registered" : status === "CONTRACT_PENDING" ? "Pending registration" : "Not yet available"} />
                   </dl>
-                  {journey ? <div className="mt-6"><div className="mb-2 flex items-center justify-between gap-3"><span className="type-meta text-muted-foreground">Project journey</span><span className="text-xs font-semibold text-foreground">{journey.completedCount}/{journey.totalCount}</span></div><ProjectJourneyProgress value={journey.completedCount} total={journey.totalCount} /></div> : null}
+                  {journey ? <div className="mt-6"><div className="mb-2 flex items-center justify-between gap-3"><span className="type-meta text-muted-foreground">Project journey</span><span className="text-xs font-semibold text-foreground">{journey.completedCount} of {journey.totalCount} checks done</span></div><ProjectJourneyProgress value={journey.completedCount} total={journey.totalCount} /></div> : null}
                 </div>
                 <div className="border-t border-gold/25 bg-surface-raised/55 p-5 sm:p-6 lg:border-l lg:border-t-0">
                   <div className="flex items-center gap-2 text-gold"><CircleDot className="size-4" aria-hidden="true" /><p className="type-meta">Next required action</p></div>
@@ -469,7 +472,7 @@ function HqDashboard() {
           </section>
 
           <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
-             <Section variant="surface" title={communityOnly ? "Project readiness" : "Launch readiness"} description={communityOnly ? "Your project setup checklist, in order — the prioritized next action above is what matters most right now." : "The full checklist, in dependency order — the prioritized next action above is what matters most right now."} actions={journey ? <StatusBadge tone={journey.allComplete ? "green" : "gold"}>{journey.completedCount}/{journey.totalCount}</StatusBadge> : undefined} className="min-w-0" contentClassName="min-w-0">
+             <Section variant="surface" title={communityOnly ? "Project readiness" : "Launch readiness"} description={communityOnly ? "Every setup check is named below, in order. The count is simply how many of those named checks are done. The next action above is what matters most right now." : "Every launch check is named below, in dependency order. The count is simply how many of those named checks are done. The next action above is what matters most right now."} actions={journey ? <StatusBadge tone={journey.allComplete ? "green" : "gold"}>{journey.completedCount} of {journey.totalCount} checks done</StatusBadge> : undefined} className="min-w-0" contentClassName="min-w-0">
               <ProjectJourneyPanel workspaceId={workspaceId} />
             </Section>
             <div className="grid content-start gap-4">

@@ -597,7 +597,10 @@ function OwnerProjectProfilePage() {
                     loading="lazy"
                   />
                 ) : (
-                  <IdCard className="size-6 text-gold/70" aria-hidden="true" />
+                  <span className="flex flex-col items-center gap-1 px-1 text-center">
+                    <IdCard className="size-6 text-gold/70" aria-hidden="true" />
+                    <span className="text-[10px] leading-tight text-muted-foreground">No logo selected</span>
+                  </span>
                 )}
               </div>
               <div className="min-w-0">
