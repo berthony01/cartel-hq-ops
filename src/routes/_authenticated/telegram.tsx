@@ -273,12 +273,12 @@ function PartnerManagedCommsPage({ inbox, comms, broadcasts, community, stickers
       onValueChange={(v) => void navigate({ search: () => ({ tab: v as PartnerTab }), replace: true })}
       className="flex min-w-0 flex-col gap-6"
     >
-      <TabsList className="self-start">
+      <TabsList className="h-auto max-w-full flex-wrap justify-start self-start">
         {inbox ? <TabsTrigger value="inbox" className="min-h-11">Inbox</TabsTrigger> : null}
         {comms ? <TabsTrigger value="audience" className="min-h-11">Launch Watch messages</TabsTrigger> : null}
         {broadcasts ? <TabsTrigger value="broadcasts" className="min-h-11">Broadcasts</TabsTrigger> : null}
         {community ? <TabsTrigger value="communities" className="min-h-11">Community</TabsTrigger> : null}
-        {stickers ? <TabsTrigger value="stickers" className="min-h-11">Sticker Drops</TabsTrigger> : null}
+        {stickers ? <TabsTrigger value="stickers" className="min-h-11">Scheduled stickers</TabsTrigger> : null}
         {missions ? <TabsTrigger value="missions" className="min-h-11">Missions</TabsTrigger> : null}
       </TabsList>
       {inbox ? <TabsContent value="inbox"><PartnerInboxPage /></TabsContent> : null}
@@ -537,13 +537,13 @@ function TelegramPage() {
       >
         <TabsList
           aria-label="Community Command sections"
-          className="no-scrollbar -mx-4 h-auto w-[calc(100%+2rem)] max-w-none justify-start gap-1 overflow-x-auto rounded-none border-y border-border/60 bg-surface-raised/40 px-4 py-1.5 sm:mx-0 sm:w-full sm:rounded-lg sm:border sm:px-1.5"
+          className="h-auto w-full max-w-full flex-wrap justify-start gap-1 rounded-lg border border-border/60 bg-surface-raised/40 px-1.5 py-1.5"
         >
           {TABS.map((item) => (
             <TabsTrigger
               key={item.value}
               value={item.value}
-              className="min-h-11 shrink-0 px-3 text-xs uppercase tracking-[0.12em] data-[state=active]:bg-background data-[state=active]:text-gold sm:text-[13px]"
+              className="min-h-11 flex-1 basis-[30%] px-2 text-xs uppercase tracking-[0.08em] data-[state=active]:bg-background data-[state=active]:text-gold sm:basis-auto sm:px-3 sm:tracking-[0.12em] sm:text-[13px]"
             >
               <span className="sm:hidden">{item.shortLabel}</span>
               <span className="hidden sm:inline">{item.label}</span>
@@ -728,19 +728,7 @@ function TelegramPage() {
             </dl>
           </Section>
 
-          <Section
-            variant="surface"
-            title="Welcome message setup"
-            description={
-              groupsPending
-                ? "Checking connected Telegram communities. Welcome settings will appear with each group."
-                : groupsError
-                  ? "Community status is unavailable. Use Retry in Your communities below."
-                  : groupCount === 0
-                    ? "No Telegram community is connected to this project. Connect one using Your communities below; then select Welcome & onboarding on that group's row."
-                    : "In Your communities below, select Welcome & onboarding under the group you want to configure. Each community has its own welcome message, enable switch, and test option."
-            }
-          />
+          
 
           <TelegramGroupCard
             ref={connectRef}
@@ -758,9 +746,9 @@ function TelegramPage() {
             </summary>
             <div className="mt-2 space-y-2 text-xs leading-relaxed text-muted-foreground">
               <p>
-                Community Command owns connection health and onboarding. Recurring posting lives in{" "}
-                <strong>Sticker Drops</strong>, and pack publishing and one-time sends live in{" "}
-                <strong>Sticker Lab</strong>.
+                Your Communities owns connection health and welcome setup. Scheduled posting lives in{" "}
+                <strong>Scheduled Stickers</strong>, and making packs and one-time sends live in{" "}
+                <strong>Make Stickers</strong>.
               </p>
               <p>
                 Assigning a pack as a community’s <strong>official</strong> Telegram sticker set is

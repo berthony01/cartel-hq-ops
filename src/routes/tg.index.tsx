@@ -340,8 +340,26 @@ function MiniAppHome() {
       <MiniAppFrame>
         <MiniAppIdentity title="Operator Console" />
         <MiniAppMessage
-          title="Open Mission Control from Telegram"
-          description="This screen only works inside the CARTEL HQ Telegram bot. Open Mission Control from the bot to continue."
+          title="Open this from Telegram"
+          description="This screen only works inside the official Telegram bot. Open the bot to continue, or go to the website."
+          action={
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+              <a
+                href="https://t.me/PepeCartelHQBot"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center rounded-md bg-gold px-4 text-sm font-semibold text-primary-foreground"
+              >
+                Open the Telegram bot
+              </a>
+              <a
+                href="/"
+                className="inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-semibold text-foreground"
+              >
+                Go to the website
+              </a>
+            </div>
+          }
         />
       </MiniAppFrame>
     );

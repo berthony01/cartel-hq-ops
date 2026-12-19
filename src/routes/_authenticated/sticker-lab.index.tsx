@@ -337,7 +337,7 @@ function StickerLabHome() {
     <div className="flex flex-col gap-6 sm:gap-8">
       <PageHeader
         eyebrow="Module 01"
-        title="Sticker Lab"
+        title="Make Stickers"
         description="Design a branded sticker pack, generate it with verified transparency, review it, then publish one Telegram sticker set and send it to your communities."
         status="Live Beta"
         actions={<div className="hidden sm:block">{newPackLink}</div>}
@@ -385,7 +385,7 @@ function StickerLabHome() {
 
       <Section
         variant="plain"
-        title="How Sticker Lab works"
+        title="How making stickers works"
         description="A connected path from project identity to community-ready creative. Blueprint covers builder steps 1 and 2."
       >
         <JourneyOverview />

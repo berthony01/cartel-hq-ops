@@ -143,7 +143,7 @@ check("4.5 analytics reuses the same read-only query", analyticsCode.includes("u
 // 5. Nav label only
 // ---------------------------------------------------------------------------
 
-check("5.1 sidebar label updated", navSrc.includes('label: "Community Command Center"'));
+check("5.1 sidebar label updated", navSrc.includes('label: "Your Communities"'));
 check("5.2 route unchanged in nav", navSrc.includes('to: "/telegram"'));
 check("5.3 mobile label unchanged", navSrc.includes('mobileLabel: "Community"'));
 check("5.4 no new nav destination added", (navSrc.match(/to: "\//g) ?? []).length === 14);
