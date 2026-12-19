@@ -1,0 +1,119 @@
+# Cartel HQ CI, Phase 0 Batch 2, Dec 18 2026.
+# Blocking day one: typecheck and build.
+# Regression suite: advisory for the first counted baseline run, then
+# blocking with a named quarantine list (owner and reason per skip).
+# Lint: advisory with ratchet, historical debt, not fixed in Batch 2.
+# No secrets in this workflow. Dummy env placeholders only, so the build
+# never depends on the committed .env.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: typecheck, build, regressions
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+      VITE_SUPABASE_PUBLISHABLE_KEY: ci-placeholder-publishable-key
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          # Full history: several regression scripts shell out to git.
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install (frozen lockfile)
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck (blocking)
+        run: bun run typecheck
+
+      - name: Build (blocking)
+        run: bun run build
+
+      # 104 regression entry points: 103 scripts/*-regression.ts plus
+      # scripts/community-member-verification-regression.mjs. Runs after
+      # Build because preview-server-bundle and wallet-production-bundle
+      # read build output. Not in this loop by design:
+      # scripts/mini-hq-b1-sql-local-test.sh (needs local Postgres),
+      # partner reconcile helpers (not entry points), fork-tests.
+      - name: Regression scripts (advisory baseline)
+        continue-on-error: true
+        run: |
+          pass=0; fail=0; : > /tmp/regression-results.txt
+          for f in scripts/*-regression.ts; do
+            if bun "$f" > /tmp/regression-one.log 2>&1; then
+              pass=$((pass+1)); echo "PASS $f" >> /tmp/regression-results.txt
+            else
+              fail=$((fail+1)); echo "FAIL $f" >> /tmp/regression-results.txt
+              echo "::group::FAIL $f"; tail -30 /tmp/regression-one.log; echo "::endgroup::"
+            fi
+          done
+          f=scripts/community-member-verification-regression.mjs
+          if node "$f" > /tmp/regression-one.log 2>&1; then
+            pass=$((pass+1)); echo "PASS $f" >> /tmp/regression-results.txt
+          else
+            fail=$((fail+1)); echo "FAIL $f" >> /tmp/regression-results.txt
+            echo "::group::FAIL $f"; tail -30 /tmp/regression-one.log; echo "::endgroup::"
+          fi
+          echo "REGRESSION BASELINE pass=$pass fail=$fail total=$((pass+fail))"
+          grep '^FAIL' /tmp/regression-results.txt || true
+          {
+            echo "## Regression baseline"
+            echo "pass=$pass fail=$fail total=$((pass+fail))"
+            echo '```'
+            grep '^FAIL' /tmp/regression-results.txt || echo "no failures"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $fail
+
+  lint:
+    name: lint (advisory, historical debt)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      # Historical ESLint debt plus prettier-as-lint. Advisory until the
+      # baseline count is recorded, then changed-files ratchet. Never run
+      # format --write across the repo in Phase 0.
+      - name: ESLint (advisory)
+        continue-on-error: true
+        run: |
+          bun run lint > /tmp/lint.log 2>&1; code=$?
+          tail -5 /tmp/lint.log
+            echo "LINT exit=$code"
+          {
+            echo "## Lint baseline (advisory)
+            echo '```'
+            tail -5 /tmp/lint.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $code
