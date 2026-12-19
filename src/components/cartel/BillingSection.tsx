@@ -186,7 +186,7 @@ export function BillingSection() {
               </div>
               <p className="text-sm text-muted-foreground">
                 {isPro
-                  ? "Everything in Free plus AI stickers, motion, concepts, X Missions, Sticker Drops, auto-posting, official broadcasts, Project Inbox and Launch Watch. Includes 100 static AI stickers, 10 motion AI stickers and 100 X Missions per month."
+                  ? "Everything in Free plus AI stickers, motion, concepts, X Missions, scheduled stickers, auto-posting, official broadcasts, Project Inbox and Launch Watch. Includes 100 static AI stickers, 10 motion AI stickers and 100 X Missions per month."
                   : "Project Identity and profile, 1 Telegram group, and welcome setup, testing and delivery."}
               </p>
 
@@ -222,6 +222,11 @@ export function BillingSection() {
                 </ul>
               )}
 
+              {!isPro && !s.can_upgrade && (
+                <p className="text-sm text-muted-foreground">
+                  Pro purchase is not open for this project right now, so no checkout is offered here. Free stays available. Do not pay anyone outside this billing page for Pro.
+                </p>
+              )}
               {actionError && <p className="text-sm text-destructive">{actionError}</p>}
               <div className="flex flex-wrap gap-2">
                 {s.can_upgrade && !identityReady && (

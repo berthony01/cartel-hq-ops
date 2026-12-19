@@ -4,7 +4,7 @@
 - [x] Partner 1B-3: commission accounting SQL (accepted)
 - [x] Partner 1B-4: webhook commission source + partner/owner UI (accepted, staged, not deployed)
 - [x] Partner 1B-5: regression reconciliation, release checklist, rollback runbook (repository only)
-- [x] Legal identity + limited U.S.-beta policy drafts completed (repository only; not effective or activated)
+- [x] Legal identity + public-platform policy drafts completed (repository only; not effective or activated)
 - [x] Partner G12a-A: local rollback-gap reconciliation utility built and mock-tested (repository only)
 - [ ] Partner G12a-B: validate reconciliation against non-production Supabase + Stripe test environment — BLOCKED / NOT DONE
 - [ ] Production activation — BLOCKED / NOT DONE (email DNS, attorney, CPA and privacy reviews; promotional email lacks a valid physical postal address; G12a-B non-production validation; explicit approvals for SQL, Edge, Stripe events, terms)
@@ -40,11 +40,11 @@
 - [ ] SP-B6.1 web mission start/close/end/resurface/Mission Control — DEFERRED (owner-only)
 - [ ] SP-B5 browser propagation + real two-account scheduled-drop test — BLOCKED: needs an approved active Service Partner account
 
-## Current status summary — 30 September 2026
+## Current status summary — 18 December 2026 (public platform)
 Historical items above are preserved as technical evidence; staged vs production distinctions still apply. Public product roadmap: https://pepecartelhq.com/docs?article=roadmap (Help Center article `roadmap`, mirrored by Telegram `/roadmap`).
-- Delivered foundation: public site/onboarding; Telegram/groups/welcomes; broadcasts, Project Inbox, Launch Watch; missions; stickers, Brand Kit, Asset Vault, motion, Sticker Drops; Free/Pro billing interfaces; Service Partner applications (limited U.S. beta); Cartel Network; Help Center. Runtime closeout (two-account partner tests, delivery proofs) tracked separately.
+- Delivered foundation: public site/onboarding; Telegram/groups/welcomes; broadcasts, Project Inbox, Launch Watch; missions; stickers, Brand Kit, Asset Vault, motion, Sticker Drops; Free/Pro billing interfaces (Pro checkout not yet proven with a completed customer purchase); Service Partner applications (status shown on the public program page); Cartel Network; Help Center. Runtime closeout (two-account partner tests, delivery proofs) tracked separately.
 - Next: Mini App organization/routing; Pro custom static/motion message media (planned, not live); new-customer/billing/partner/Mini App verification; identity/ownership, UX/PWA; advanced mission lifecycle proof.
-- Planned: Cartel Social/Connect X, analytics, scheduled announcements/polls/giveaways, Cartel Shield/reputation, Protected Launch/Launch Passport, Quick Launch/custom contracts, PCART readiness/utility, AI Operator foundation + conversational setup, controlled public launchpad after PCART. Ordering of AI/public launchpad pending; no fixed dates.
+- Planned: Cartel Social/Connect X, analytics, scheduled announcements/polls/giveaways, Cartel Shield, Scam Guard, Verified Caller and dev-history badges (planned, not active), Protected Launch/Launch Passport, Quick Launch/custom contracts, PCART readiness/utility, AI Operator foundation + conversational setup, controlled public launchpad after PCART. Ordering of AI/public launchpad pending; no fixed dates.
 - Deferred/exploratory: Affiliate CLOSED; contributor recognition; credits/usage wallet; NFT Studio; additional sign-in; member Mini App; community website V2/V3; member-risk screening.
 - [x] MINI-HQ Batch A staged (repository only): webhook copies byte-identical (1B.1 + 1C kept), compact operator Inbox alerts, dated /roadmap, Help Center roadmap article
 - [x] MINI-HQ Batch A telegram-webhook deployed by owner as v109 ACTIVE (exact checked source; shared dependency diff trailing newline only); website publish initiated 8cb3e9d8-159b-44b5-86d6-3eb553b2ac40 (browser propagation not independently verified); real Telegram rendering of compact alert and /roadmap not yet observed

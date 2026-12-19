@@ -4,7 +4,7 @@
  * These are DRAFTS. They are not effective until an owner activates a
  * versioned, placeholder-free copy through the staged policy_documents
  * contract (docs/sql/PARTNER_1B_1_policy_acceptance.sql, NOT APPLIED).
- * The confirmed operator identity and current U.S.-beta posture are stated
+ * The confirmed operator identity and current public-platform posture are stated
  * below. These drafts still require legal review and separate owner activation.
  */
 
@@ -35,7 +35,7 @@ const IDENTITY: PolicySection = {
   heading: "Who we are",
   body: [
     `These documents are offered by ${OPERATOR}, an individual operating as a Texas sole proprietor ("Operator", "we", "us"). Pepe Cartel and CARTEL HQ are brand and product names used by the Operator; they are not separate legal entities or registered DBAs.`,
-    "CARTEL HQ is currently offered as a limited United States beta. Customer, billing and refund support: support@pepecartelhq.com. Legal and privacy notices: legal@pepecartelhq.com.",
+    "CARTEL HQ is a public platform. Some features and programs may be limited by location, plan, or approval. Customer, billing and refund support: support@pepecartelhq.com. Legal and privacy notices: legal@pepecartelhq.com.",
   ],
 };
 
@@ -140,7 +140,7 @@ export const POLICY_DRAFTS: Record<PolicyType, PolicyDraft> = {
       {
         heading: "International transfers",
         body: [
-          "CARTEL HQ is currently a limited United States beta. Service providers may process information in the United States or other countries where they operate. Where applicable law requires a transfer safeguard, the relevant provider's contractual or other lawful transfer mechanism applies; those arrangements remain subject to legal review.",
+          "CARTEL HQ is a public platform. Some features and programs may be limited by location, plan, or approval. Service providers may process information in the United States or other countries where they operate. Where applicable law requires a transfer safeguard, the relevant provider's contractual or other lawful transfer mechanism applies; those arrangements remain subject to legal review.",
         ],
       },
       {
@@ -203,7 +203,7 @@ export const POLICY_DRAFTS: Record<PolicyType, PolicyDraft> = {
         heading: "Scope of this agreement",
         body: [
           "This agreement covers only the CARTEL HQ Service Partner Program. It does not cover any affiliate, referral or commission program. The Affiliate Program is not open; any future affiliate terms will be a separate agreement.",
-          "The program is part of the limited United States beta. You must be at least 18 years old (or the age of majority where you live), have legal capacity to contract, and, if you act for a business, have authority to bind it.",
+          "The program is part of the public platform. Program availability may be limited by location or approval. You must be at least 18 years old (or the age of majority where you live), have legal capacity to contract, and, if you act for a business, have authority to bind it.",
         ],
       },
       {
