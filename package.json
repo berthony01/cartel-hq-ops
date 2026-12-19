@@ -9,7 +9,9 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "fail=0; for f in scripts/*-regression.ts; do echo \"== $f\"; bun \"$f\" || fail=1; done; node scripts/community-member-verification-regression.mjs || fail=1; exit $fail"
   },
   "overrides": {
     "rolldown": "1.2.1"
