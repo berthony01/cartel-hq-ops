@@ -33,6 +33,42 @@ import {
  * controls. Missions are started and closed with `/mission` in Telegram.
  */
 
+/** Plain words for stored system values. Unknown values are humanized, never shown raw. */
+function plainLabel(value: string | null | undefined): string {
+  if (!value) return "Not recorded";
+  const known: Record<string, string> = {
+    active: "Live",
+    live: "Live",
+    completed: "Completed",
+    complete: "Completed",
+    closed: "Closed",
+    expired: "Ended",
+    cancelled: "Cancelled",
+    canceled: "Cancelled",
+    pending: "Waiting",
+    sent: "Sent",
+    delivered: "Delivered",
+    failed: "Did not send",
+    edited: "Updated",
+    scheduled: "Scheduled",
+    reminder: "Reminder",
+    start: "Mission start",
+    close: "Mission close",
+    snapshot: "Metric reading",
+  };
+  const key = value.toLowerCase();
+  if (known[key]) return known[key];
+  const words = value.replace(/[_-]+/g, " ").trim().toLowerCase();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : "Not recorded";
+}
+
+/** A mission is history when it is no longer active or it ended over 30 days ago. */
+function isMissionHistory(view: MissionView): boolean {
+  if (!isMissionActive(view.mission)) return true;
+  const ended = view.mission.ends_at ? new Date(view.mission.ends_at).getTime() : NaN;
+  return Number.isFinite(ended) && Date.now() - ended > 30 * 24 * 60 * 60 * 1000;
+}
+
 function GuidanceCard() {
   return (
     <div className="rounded-lg border border-dashed border-border/70 bg-background/40 p-3.5">
@@ -63,7 +99,9 @@ function TimelineRow({ label, state, due }: { label: string; state: string; due:
       <span className="flex shrink-0 items-center gap-1.5">
         <span className="text-[11px] text-muted-foreground">{due}</span>
         <StatusBadge tone={eventStateTone(state)}>
-          <span>{state}</span>
+                    <StatusBadge tone={eventStateTone(state)}>
+          <span>{plainLabel(state)}</span>
+        </StatusBadge>
         </StatusBadge>
       </span>
     </li>
@@ -107,11 +145,11 @@ function MissionCard({ view }: { view: MissionView }) {
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-1.5">
           <StatusBadge tone={missionStatusTone(mission.status)}>
-            <span>{mission.status}</span>
+            <span>{plainLabel(mission.status)}</span>
           </StatusBadge>
           {accomplished ? (
             <StatusBadge tone="green">
-              <span>ACCOMPLISHED</span>
+              <span>Goal reached</span>
             </StatusBadge>
           ) : null}
           <StatusBadge tone={active && !remaining.expired ? "gold" : "muted"}>
@@ -152,14 +190,14 @@ function MissionCard({ view }: { view: MissionView }) {
               className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-md border border-border/50 bg-background/30 px-2.5 py-2"
             >
               <span className="min-w-0 truncate text-xs text-foreground">
-                {target.groupTitle ?? `Chat ${target.telegram_chat_id}`}
+                {target.groupTitle ?? "Connected community (name not recorded)"}
               </span>
               <span className="flex shrink-0 items-center gap-1.5">
                 <StatusBadge tone={deliveryTone(target.delivery_state)}>
-                  <span>Delivery {target.delivery_state}</span>
+                  <span>Delivery: {plainLabel(target.delivery_state)}</span>
                 </StatusBadge>
                 <StatusBadge tone={deliveryTone(target.edit_state)}>
-                  <span>Edit {target.edit_state}</span>
+                  <span>Update: {plainLabel(target.edit_state)}</span>
                 </StatusBadge>
               </span>
             </div>
@@ -174,7 +212,7 @@ function MissionCard({ view }: { view: MissionView }) {
             {scheduleEvents.map((event) => (
               <TimelineRow
                 key={event.id}
-                label={`${event.event_type} · #${event.sequence_no}`}
+                label={`${plainLabel(event.event_type)} · step ${event.sequence_no}`}
                 state={event.state}
                 due={formatMissionTime(event.due_at)}
               />
@@ -277,7 +315,7 @@ function MissionCard({ view }: { view: MissionView }) {
                 className="flex min-w-0 flex-wrap items-center justify-between gap-2 text-[11px]"
               >
                 <span className="min-w-0 truncate text-foreground">
-                  {MISSION_CONTROL_ACTION_LABELS[entry.action] ?? entry.action}
+                  {MISSION_CONTROL_ACTION_LABELS[entry.action] ?? plainLabel(entry.action)}
                 </span>
                 <span className="shrink-0 text-muted-foreground">
                   {formatMissionTime(entry.at)}
@@ -339,10 +377,32 @@ export function SocialMissionsPanel({ workspaceId }: { workspaceId: string | nul
             compact
           />
         ) : (
-          <div className="flex min-w-0 flex-col gap-3">
-            {views.map((view) => (
-              <MissionCard key={view.mission.id} view={view} />
-            ))}
+          <div className="flex min-w-0 flex-col gap-5">
+            {views.some((view) => !isMissionHistory(view)) ? (
+              <div className="flex min-w-0 flex-col gap-3">
+                <p className="type-eyebrow text-gold">Current missions</p>
+                {views.filter((view) => !isMissionHistory(view)).map((view) => (
+                  <MissionCard key={view.mission.id} view={view} />
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                No mission is live right now. Past missions are listed under History below.
+              </p>
+            )}
+            {views.some((view) => isMissionHistory(view)) ? (
+              <div className="flex min-w-0 flex-col gap-3">
+                <div>
+                  <p className="type-eyebrow text-muted-foreground">History</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    Finished missions, kept for reference. These are not live.
+                  </p>
+                </div>
+                {views.filter((view) => isMissionHistory(view)).map((view) => (
+                  <MissionCard key={view.mission.id} view={view} />
+                ))}
+              </div>
+            ) : null}
           </div>
         )}
       </Section>

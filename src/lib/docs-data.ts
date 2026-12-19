@@ -249,7 +249,7 @@ export default {
         {
           "title": "If confirmation or sign-in fails",
           "body": [
-            "Check spam or junk, confirm the address you entered and use the most recent confirmation email. If the link has expired or the form shows an error, follow the displayed message. The audited sign-in form does not expose a self-service password reset button; do not look for a documented reset flow that is not present."
+            "Check spam or junk, confirm the address you entered and use the most recent confirmation email. If the link has expired or the form shows an error, follow the displayed message. If you forgot your password, use Forgot password on the sign-in form. We email a reset link; open the most recent link and set a new password."
           ]
         },
         {

@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-type AuthMode = "signin" | "signup";
+type AuthMode = "signin" | "signup" | "reset" | "update-password";
 type AuthSearch = { redirect?: string; mode?: AuthMode; ref?: string };
 
 function safeRedirect(value: unknown): string {
@@ -28,6 +28,8 @@ export const Route = createFileRoute("/auth")({
     const out: AuthSearch = {};
     if (typeof search['redirect'] === "string") out.redirect = search['redirect'];
     if (search['mode'] === "signup") out.mode = "signup";
+    if (search['mode'] === "reset") out.mode = "reset";
+    if (search['mode'] === "update-password") out.mode = "update-password";
     // Optional partner referral code: only a normalized ^[a-z0-9]{10}$ value is kept.
     const ref = normalizeReferralCode(search['ref']);
     if (ref) out.ref = ref;
@@ -64,9 +66,16 @@ function AuthPage() {
   const search = useSearch({ from: "/auth" });
   const destination = safeRedirect(search.redirect);
 
-  const mode: AuthMode = search.mode === "signup" ? "signup" : "signin";
+  const mode: AuthMode =
+    search.mode === "signup" || search.mode === "reset" || search.mode === "update-password"
+      ? search.mode
+      : "signin";
   const isSignup = mode === "signup";
+  const isReset = mode === "reset";
+  const isUpdatePassword = mode === "update-password";
   const [confirmSentTo, setConfirmSentTo] = useState<string | null>(null);
+  const [resetSentTo, setResetSentTo] = useState<string | null>(null);
+  const [recoveryReady, setRecoveryReady] = useState<boolean | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -80,6 +89,18 @@ function AuthPage() {
   }, [search.ref]);
 
   useEffect(() => {
+    // A password recovery link creates a session. Do not bounce it to the
+    // dashboard before the new password is set.
+    if (isUpdatePassword) {
+      let active = true;
+      supabase.auth.getSession().then(({ data }) => {
+        if (active) setRecoveryReady(!!data.session);
+      });
+      return () => {
+        active = false;
+      };
+    }
+    if (isReset) return;
     let active = true;
     supabase.auth.getSession().then(({ data }) => {
       if (active && data.session) navigate({ to: destination, replace: true });
@@ -87,7 +108,7 @@ function AuthPage() {
     return () => {
       active = false;
     };
-  }, [destination, navigate]);
+  }, [destination, navigate, isReset, isUpdatePassword]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -95,6 +116,21 @@ function AuthPage() {
     setError(null);
 
     try {
+      if (isReset) {
+        const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: `${window.location.origin}/auth/callback?type=recovery`,
+        });
+        if (resetError) throw resetError;
+        setResetSentTo(email.trim());
+        return;
+      }
+      if (isUpdatePassword) {
+        const { error: updateError } = await supabase.auth.updateUser({ password });
+        if (updateError) throw updateError;
+        toast.success("Password updated");
+        navigate({ to: destination, replace: true });
+        return;
+      }
       if (isSignup) {
         // Unchecked consent blocks signup.
         if (!consent) throw new Error("Please accept the Terms of Service to continue.");
@@ -143,7 +179,7 @@ function AuthPage() {
           <span className="flex size-11 items-center justify-center rounded-md border border-gold/40 bg-surface-raised text-gold shadow-elevated">
             <ShieldCheck className="size-5" aria-hidden="true" />
           </span>
-          <p className="type-eyebrow mt-4 text-muted-foreground">{isSignup ? "Start free" : "Sign in"}</p>
+          <p className="type-eyebrow mt-4 text-muted-foreground">{isSignup ? "Start free" : isReset ? "Forgot password" : isUpdatePassword ? "Set a new password" : "Sign in"}</p>
           <h1 className="mt-2 font-display text-3xl uppercase tracking-widest text-gold sm:text-4xl">
             CARTEL HQ
           </h1>
@@ -161,10 +197,30 @@ function AuthPage() {
           <div className="rounded-md border border-gold/35 bg-gold/5 px-3 py-2 text-xs leading-relaxed text-foreground">
             {isSignup
               ? "Free includes 1 project and 1 Telegram community. No credit card required."
-              : "Sign in to your CARTEL HQ account."}
+              : isReset
+                ? "Enter your account email and we will send a password reset link."
+                : isUpdatePassword
+                  ? "Choose a new password for your account."
+                  : "Sign in to your CARTEL HQ account."}
           </div>
 
-          {confirmSentTo ? (
+          {resetSentTo ? (
+            <div role="status" className="mt-6 space-y-2 text-sm leading-relaxed text-foreground">
+              <p className="font-semibold text-gold">Check your email</p>
+              <p className="text-muted-foreground">
+                If an account exists for {resetSentTo}, we sent a password reset link. Open the
+                most recent link to set a new password.
+              </p>
+            </div>
+          ) : isUpdatePassword && recoveryReady === false ? (
+            <div role="alert" className="mt-6 space-y-3 text-sm leading-relaxed text-foreground">
+              <p className="font-semibold text-gold">This reset link is missing or has expired</p>
+              <p className="text-muted-foreground">Request a fresh password reset link and open the most recent email.</p>
+              <Button type="button" className="min-h-11 w-full" onClick={() => navigate({ to: "/auth", search: { mode: "reset" as const }, replace: true })}>
+                Request a new reset link
+              </Button>
+            </div>
+          ) : confirmSentTo ? (
             <div role="status" className="mt-6 space-y-2 text-sm leading-relaxed text-foreground">
               <p className="font-semibold text-gold">Check your email</p>
               <p className="text-muted-foreground">
@@ -174,6 +230,7 @@ function AuthPage() {
             </div>
           ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            {!isUpdatePassword ? (
             <div>
               <Label htmlFor="email">Email</Label>
               <Input
@@ -186,20 +243,41 @@ function AuthPage() {
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
+            ) : null}
 
+            {!isReset ? (
             <div>
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{isUpdatePassword ? "New password" : "Password"}</Label>
               <Input
                 id="password"
                 type="password"
                 required
                 minLength={6}
-                autoComplete={isSignup ? "new-password" : "current-password"}
+                autoComplete={isSignup || isUpdatePassword ? "new-password" : "current-password"}
                 className="mt-2 min-h-11"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
+            ) : null}
+            {mode === "signin" ? (
+              <div className="text-right">
+                <button
+                  type="button"
+                  className="min-h-11 text-xs font-semibold text-gold underline-offset-4 hover:underline"
+                  onClick={() => {
+                    setError(null);
+                    navigate({
+                      to: "/auth",
+                      search: { ...(search.redirect ? { redirect: search.redirect } : {}), ...(search.ref ? { ref: search.ref } : {}), mode: "reset" as const },
+                      replace: true,
+                    });
+                  }}
+                >
+                  Forgot password?
+                </button>
+              </div>
+            ) : null}
 
             {isSignup ? <PolicyConsent variant="signup" checked={consent} onChange={setConsent} /> : null}
 
@@ -211,28 +289,29 @@ function AuthPage() {
 
             <Button type="submit" disabled={busy || (isSignup && !consent)} className="min-h-11 w-full">
               {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
-              {isSignup ? "Create free account" : "Sign in"}
+              {isSignup ? "Create free account" : isReset ? "Send reset link" : isUpdatePassword ? "Set new password" : "Sign in"}
             </Button>
           </form>
           )}
         </div>
 
         <p className="mt-4 text-center text-xs text-muted-foreground">
-          {isSignup ? "Already have an account? " : "New to CARTEL HQ? "}
+          {isSignup || isReset || isUpdatePassword ? "Already have an account? " : "New to CARTEL HQ? "}
           <button
             type="button"
             className="min-h-11 font-semibold text-gold underline-offset-4 hover:underline"
             onClick={() => {
               setError(null);
               setConfirmSentTo(null);
+              setResetSentTo(null);
               navigate({
                 to: "/auth",
-                search: { ...(search.redirect ? { redirect: search.redirect } : {}), ...(search.ref ? { ref: search.ref } : {}), ...(isSignup ? {} : { mode: "signup" as const }) },
+                search: { ...(search.redirect ? { redirect: search.redirect } : {}), ...(search.ref ? { ref: search.ref } : {}), ...(mode === "signin" ? { mode: "signup" as const } : {}) },
                 replace: true,
               });
             }}
           >
-            {isSignup ? "Sign in" : "Start free"}
+            {isSignup || isReset || isUpdatePassword ? "Sign in" : "Start free"}
           </button>
         </p>
         <LegalFooter className="mt-4" />

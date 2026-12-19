@@ -597,7 +597,10 @@ function OwnerProjectProfilePage() {
                     loading="lazy"
                   />
                 ) : (
-                  <IdCard className="size-6 text-gold/70" aria-hidden="true" />
+                  <span className="flex flex-col items-center gap-1 px-1 text-center">
+                    <IdCard className="size-6 text-gold/70" aria-hidden="true" />
+                    <span className="text-[10px] leading-tight text-muted-foreground">No logo selected</span>
+                  </span>
                 )}
               </div>
               <div className="min-w-0">
@@ -621,7 +624,7 @@ function OwnerProjectProfilePage() {
                   )}
                 </div>
                 <div className="mt-3 flex min-w-0 flex-wrap gap-x-4 gap-y-1 type-technical text-muted-foreground">
-                  {form.ticker.trim() ? <span className="text-foreground">{form.ticker.trim()}</span> : null}
+                  {form.ticker.trim() ? <span className="text-foreground">{form.ticker.trim()}</span> : <span>No ticker set</span>}
                   {form.primary_chain.trim() ? <span>{form.primary_chain.trim()}</span> : null}
                 </div>
                 <p className="mt-3 max-w-prose text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
@@ -1437,7 +1440,10 @@ function OwnerProjectProfilePage() {
                           loading="lazy"
                         />
                       ) : (
-                        <IdCard className="size-5 text-muted-foreground" aria-hidden="true" />
+                        <span className="flex flex-col items-center gap-1 px-1 text-center">
+                          <IdCard className="size-5 text-muted-foreground" aria-hidden="true" />
+                          <span className="text-[10px] leading-tight text-muted-foreground">No logo selected</span>
+                        </span>
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -1449,7 +1455,9 @@ function OwnerProjectProfilePage() {
                           <StatusBadge tone="gold">
                             <span>{form.ticker.trim()}</span>
                           </StatusBadge>
-                        ) : null}
+                        ) : (
+                          <StatusBadge tone="muted"><span>No ticker set</span></StatusBadge>
+                        )}
                         {form.primary_chain.trim() ? (
                           <StatusBadge tone="muted">
                             <span>{form.primary_chain.trim()}</span>

@@ -5,6 +5,7 @@ import { Check, FolderLock, Loader2, Palette, Save, ShieldCheck } from "lucide-r
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/lib/workspace-context";
+import { getProjectProfile } from "@/lib/project-profile";
 import {
   listWorkspaceAssets,
   signedUrlMap,
@@ -152,6 +153,15 @@ function BrandKitPage() {
     },
   });
 
+  // Identity consistency: Project Profile is where name and ticker are set
+  // first. Brand Kit prefills from it when its own row is blank, so the two
+  // pages never show different tickers for the same project.
+  const profileQuery = useQuery({
+    queryKey: ["project-profile", workspaceId],
+    enabled: !!workspaceId,
+    queryFn: () => getProjectProfile(workspaceId!),
+  });
+
   const assetsQuery = useQuery({
     queryKey: ["brand-assets", workspaceId],
     enabled: !!workspaceId,
@@ -179,16 +189,21 @@ function BrandKitPage() {
   }, [brandAssets]);
 
   const loaded = brandKitQuery.data;
+  const profile = profileQuery.data ?? null;
   useEffect(() => {
     if (!loaded) {
-      setForm(EMPTY_FORM);
+      setForm({
+        ...EMPTY_FORM,
+        brand_name: profile?.project_name ?? "",
+        ticker: profile?.ticker ?? "",
+      });
       setLockForm(EMPTY_LOCK_FORM);
       return;
     }
     setLockForm(toLockForm(readCharacterLock(loaded.metadata)));
     setForm({
-      brand_name: loaded.brand_name ?? "",
-      ticker: loaded.ticker ?? "",
+      brand_name: loaded.brand_name || profile?.project_name || "",
+      ticker: loaded.ticker || profile?.ticker || "",
       description: loaded.description ?? "",
       website_url: loaded.website_url ?? "",
       x_url: loaded.x_url ?? "",
@@ -199,7 +214,7 @@ function BrandKitPage() {
       approved_phrases: fromList(loaded.approved_phrases),
       prohibited_styles: fromList(loaded.prohibited_styles),
     });
-  }, [loaded]);
+  }, [loaded, profile?.project_name, profile?.ticker]);
 
   const save = useMutation({
     mutationFn: async () => {
@@ -327,7 +342,7 @@ function BrandKitPage() {
               <p className="type-eyebrow text-gold">Creative source of truth</p>
               <h2 id="brand-command-title" className="mt-2 font-display text-2xl uppercase leading-none text-foreground sm:text-3xl [overflow-wrap:anywhere]">
                 {form.brand_name.trim() || workspace?.name || "Project identity"}
-                {form.ticker.trim() ? <span className="ml-2 text-gold">{form.ticker}</span> : null}
+                {form.ticker.trim() ? <span className="ml-2 text-gold">{form.ticker}</span> : <span className="ml-2 text-muted-foreground">No ticker set</span>}
               </h2>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
                 The identity, voice and visual rules Sticker Lab uses when creating for this project. Files remain in Asset Vault; this page defines how they should be used.
@@ -395,7 +410,7 @@ function BrandKitPage() {
                   <Input
                     id="ticker"
                     className="mt-2 min-h-11"
-                    placeholder="$PCART"
+                    placeholder="No ticker yet"
                     value={form.ticker}
                     onChange={(e) => set({ ticker: e.target.value })}
                   />
@@ -617,12 +632,15 @@ function BrandKitPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-sm font-medium text-foreground">Canonical references</h3>
                   <span className="text-xs text-muted-foreground">
-                    {selectedCanonicalCount} of {MAX_CANONICAL_REFERENCES} selected
+                    {brandAssets.length} reference file{brandAssets.length === 1 ? "" : "s"} in Asset Vault · {selectedCanonicalCount} of {MAX_CANONICAL_REFERENCES} selected as main references
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Pick up to {MAX_CANONICAL_REFERENCES} files already in Asset Vault. Selecting
                   here only records the reference — no file is uploaded or copied.
+                  {selectedCanonicalCount === 0 && brandAssets.length > 0
+                    ? " None selected yet. Selecting marks the files Sticker Lab should copy for character consistency. This is separate from your Project Profile logo."
+                    : ""}
                 </p>
                 {assetsQuery.isLoading ? (
                   <p className="mt-4 text-xs text-muted-foreground">Loading project references…</p>

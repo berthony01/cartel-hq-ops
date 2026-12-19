@@ -39,8 +39,13 @@ export function isConversationStatus(value: string): value is ConversationStatus
   return (CONVERSATION_STATUSES as readonly string[]).includes(value);
 }
 
+function humanizeLabel(value: string): string {
+  const words = value.replace(/[_-]+/g, " ").trim().toLowerCase();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : "Unknown";
+}
+
 export function conversationStatusLabel(value: string): string {
-  return isConversationStatus(value) ? CONVERSATION_STATUS_LABELS[value] : value;
+  return isConversationStatus(value) ? CONVERSATION_STATUS_LABELS[value] : humanizeLabel(value);
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -53,7 +58,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 export function conversationCategoryLabel(value: string): string {
-  return CATEGORY_LABELS[value] ?? value;
+  return CATEGORY_LABELS[value] ?? humanizeLabel(value);
 }
 
 const ORIGIN_TYPE_LABELS: Record<string, string> = {
@@ -64,7 +69,7 @@ const ORIGIN_TYPE_LABELS: Record<string, string> = {
 };
 
 export function conversationOriginLabel(value: string): string {
-  return ORIGIN_TYPE_LABELS[value] ?? value;
+  return ORIGIN_TYPE_LABELS[value] ?? humanizeLabel(value);
 }
 
 // ---------------------------------------------------------------------------
