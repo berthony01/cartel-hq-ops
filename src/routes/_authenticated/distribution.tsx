@@ -206,7 +206,7 @@ function DistributionPage() {
         eyebrow="Send stickers on a schedule"
         title="Scheduled Stickers"
         description="Schedule and monitor recurring sticker posts across your connected Telegram communities. Pack publishing and one-time sends stay in Sticker Lab."
-        status="Live Beta"
+        status="Live"
       />
 
       <RelatedLinks label="Go to">

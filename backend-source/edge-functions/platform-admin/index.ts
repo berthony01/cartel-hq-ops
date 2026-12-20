@@ -35,7 +35,7 @@ const TEMPLATE_DEFAULTS: Record<string, string> = {
     "🚀 Launch Watch &amp; official launch alerts",
     "🛡 Project verification",
     "",
-    "New to Cartel HQ? Join Early Access below. Already have an account? Connect your Telegram account in Cartel HQ, then connect this community from your workspace.",
+    "New to Cartel HQ? Get updates below. Already have an account? Connect your Telegram account in Cartel HQ, then connect this community from your workspace.",
   ].join("\n"),
   account_found: [
     "<b>🐸 CARTEL HQ ACCOUNT FOUND</b>",

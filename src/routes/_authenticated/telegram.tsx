@@ -461,7 +461,7 @@ function TelegramPage() {
         eyebrow="Community Operations"
         title="Community Command Center"
         description="Your workspace's community operations hub: connected Telegram communities, Social Missions, broadcasts, the member Inbox and Launch Watch in one place."
-        status={groupCount > 0 ? "Connected · Live Beta" : "Live Beta"}
+        status={groupCount > 0 ? "Connected" : "Live"}
       />
 
       <section

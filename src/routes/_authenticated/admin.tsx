@@ -1379,10 +1379,10 @@ function AdminPage() {
       <Section
         leading={<Users className="size-4" aria-hidden="true" />}
         title="Acquisition"
-        description="Private beta contacts captured by the Telegram bot."
+        description="Contacts captured by the Telegram bot."
       >
         <div className={GRID}>
-          <Metric label="Beta contacts" value={formatCount(m.beta_contacts_total)} />
+          <Metric label="Bot contacts" value={formatCount(m.beta_contacts_total)} />
           <Metric label="Opted in" value={formatCount(m.beta_contacts_opted_in)} />
         </div>
         <div className="mt-3 flex min-w-0 flex-col gap-2">
@@ -1390,7 +1390,7 @@ function AdminPage() {
             <EmptyState
               compact
               icon={Users}
-              title="No beta contacts yet"
+              title="No bot contacts yet"
               description="Contacts captured by the bot will appear here."
             />
           ) : (

@@ -142,9 +142,11 @@ function PartnerAdminInner() {
   // Service-only terms form: agreement + disclosure only. The database forces
   // Affiliate closed and every affiliate financial field NULL.
   const [f, setF] = useState<Record<string, string>>({});
-  // Existing draft: stored text shown unchanged. No draft: owner-approved
-  // canonical Service Partner v2 launch preset (no economics).
-  const seeded = draft
+  // Public lock: a stored draft carrying old beta or invite-only wording is
+  // never shown as current terms. The form seeds the canonical public text
+  // instead. Nothing is saved until the owner chooses Save.
+  const stalePositioning = !!draft && /\b(beta|invite-only|waitlist-only)\b/i.test(`${draft.agreement_text ?? ""}\n${draft.disclosure_text ?? ""}`);
+  const seeded = draft && !stalePositioning
     ? { agreement: draft.agreement_text ?? "", disclosure: draft.disclosure_text ?? "" }
     : { agreement: SERVICE_PARTNER_AGREEMENT_V2_TEXT, disclosure: SERVICE_PARTNER_DISCLOSURE };
   const val = (k: keyof typeof seeded) => f[k] ?? seeded[k];
@@ -223,7 +225,8 @@ function PartnerAdminInner() {
                 onConfirm={() => activate.mutate(draft.version)} />
             ) : null}
           </div>
-          {draft && !draftCanonical ? <p className="text-xs text-signal">Saved draft differs from the canonical Service Partner v2 text or disclosure. Activation is blocked.</p> : null}
+          {stalePositioning ? <p className="text-xs text-signal">The saved draft used old beta wording. The form shows the current public text instead. Nothing is saved until you choose Save, and activation stays blocked until the saved draft matches.</p> : null}
+          {draft && !draftCanonical && !stalePositioning ? <p className="text-xs text-signal">Saved draft differs from the canonical Service Partner v2 text or disclosure. Activation is blocked.</p> : null}
           {draft && Object.keys(f).length > 0 ? <p className="text-xs text-muted-foreground">Save the draft before activating.</p> : null}
         </div>
 

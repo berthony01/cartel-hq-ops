@@ -18,7 +18,7 @@ const PEPECARTEL_WEBSITE = "https://pepecartelcommunity.com/?utm_source=telegram
 const GROUP_INSTALL_URL = `https://t.me/${BOT_USERNAME}?startgroup&admin=change_info`;
 const WELCOME_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 const BOT_PROFILE_DESCRIPTION = "🐸 Welcome to CARTEL HQ\n\nThe Telegram command bot for the growing PEPECARTEL ecosystem.\n\nCreate and publish community stickers, connect Telegram groups, access Cartel HQ tools, and get early access to new features being built for crypto communities.\n\nTap Start to choose what you want to do.";
-const BOT_SHORT_DESCRIPTION = "PEPECARTEL's Cartel HQ bot for stickers, community tools, group connections and Private Beta access.";
+const BOT_SHORT_DESCRIPTION = "PEPECARTEL's Cartel HQ bot for stickers, community tools, group connections and launch tools.";
 let commandsConfiguredAt = 0;
 let profileConfiguredAt = 0;
 let webhookConfiguredAt = 0;
@@ -468,7 +468,7 @@ function shouldSendWelcome(value: string | null | undefined) {
 function betaKeyboard(joinCallback = true) {
   return {
     inline_keyboard: [
-      ...(joinCallback ? [[{ text: "🟡 Join Early Access", callback_data: "beta_join" }]] : []),
+      ...(joinCallback ? [[{ text: "🟡 Get Updates", callback_data: "beta_join" }]] : []),
       [
         { text: "💬 PEPECARTEL Community", url: PEPECARTEL_TELEGRAM },
         { text: "𝕏 Follow on X", url: PEPECARTEL_X },
@@ -486,7 +486,7 @@ function startMenuKeyboard(linked: boolean) {
       [{ text: "🏘️ Add CARTEL HQ to my community", url: GROUP_INSTALL_URL }],
       [
         { text: "🎨 Sticker Tools", callback_data: "start_stickers" },
-        ...(linked ? [] : [{ text: "🚀 Join Early Access", callback_data: "beta_join" }]),
+        ...(linked ? [] : [{ text: "🚀 Get Updates", callback_data: "beta_join" }]),
       ],
       [{ text: "🗺️ Explore the Roadmap", callback_data: "beta_roadmap" }],
       [
@@ -501,7 +501,7 @@ function groupAcquisitionKeyboard(chatId: string, includeEarlyAccess = true) {
   const encoded = encodeChatId(chatId);
   return {
     inline_keyboard: [
-      ...(includeEarlyAccess ? [[{ text: "🚀 Join Early Access", url: `https://t.me/${BOT_USERNAME}?start=beta_join_g_${encoded}` }]] : []),
+      ...(includeEarlyAccess ? [[{ text: "🚀 Get Updates", url: `https://t.me/${BOT_USERNAME}?start=beta_join_g_${encoded}` }]] : []),
       [
         { text: "💬 PEPECARTEL Community", url: PEPECARTEL_TELEGRAM },
         { text: "𝕏 Follow PEPECARTEL", url: PEPECARTEL_X },
@@ -515,12 +515,12 @@ function groupAcquisitionKeyboard(chatId: string, includeEarlyAccess = true) {
 }
 
 function betaWelcomeText() {
-  return `<b>WELCOME TO PEPECARTEL HQ 🐸</b>\n\n@${BOT_USERNAME} is the Telegram extension of the growing PEPECARTEL ecosystem.\n\n<b>Private Beta is active.</b>\n\nSticker creation, Telegram sticker-pack publishing, native sticker delivery and multi-group distribution are among the first live Cartel HQ capabilities. More tools for crypto communities, projects, creators and operators are being developed progressively.\n\nWant early access as new capabilities roll out?`;
+  return `<b>WELCOME TO PEPECARTEL HQ 🐸</b>\n\n@${BOT_USERNAME} is the Telegram extension of the growing PEPECARTEL ecosystem.\n\n<b>Cartel HQ is public.</b>\n\nSticker creation, Telegram sticker-pack publishing, native sticker delivery and multi-group distribution are among the first live Cartel HQ capabilities. More tools for crypto communities, projects, creators and operators are being developed progressively.\n\nWant updates as new capabilities roll out?`;
 }
 function startMenuText(linked: boolean) {
   return linked
-    ? `<b>WELCOME BACK TO CARTEL HQ 🐸</b>\n\nYour Telegram account is connected to Cartel HQ.\n\n<b>What would you like to do?</b>\n\nSticker tools are live in Private Beta, and more community tools are being added progressively.`
-    : `<b>WELCOME TO CARTEL HQ 🐸</b>\n\nThe Telegram command bot for the growing PEPECARTEL ecosystem.\n\nSticker creation, Telegram sticker-pack publishing, native sticker delivery and multi-group distribution are live in <b>Private Beta</b>. More community tools are on the way.\n\n<b>What would you like to do?</b>`;
+    ? `<b>WELCOME BACK TO CARTEL HQ 🐸</b>\n\nYour Telegram account is connected to Cartel HQ.\n\n<b>What would you like to do?</b>\n\nSticker tools are live, and more community tools are being added progressively.`
+    : `<b>WELCOME TO CARTEL HQ 🐸</b>\n\nThe Telegram command bot for the growing PEPECARTEL ecosystem.\n\nSticker creation, Telegram sticker-pack publishing, native sticker delivery and multi-group distribution are live. More community tools are on the way.\n\n<b>What would you like to do?</b>`;
 }
 function roadmapText() {
   return `<b>CARTEL HQ • ROADMAP</b>
@@ -567,7 +567,7 @@ Launch Watch is opt-in and can be muted or stopped. Deployment verification conf
 }
 function helpText(isGroup: boolean) {
   return isGroup
-    ? `<b>CARTEL HQ BOT • PRIVATE BETA</b>\n\nCurrent group capabilities include community join welcomes with optional auto-delete, Telegram sticker-pack distribution and native sticker delivery. Additional community tools are in development.\n\n<b>Commands</b>\n/roadmap — see what's live and what's coming\n/mission &lt;X link&gt; — start a Social Mission (admins only)\n/mission close — close the active Social Mission (admins only)\n/missioncontrol — open this community's Mission Control (admins only)\n/mission manage — open Mission Control in a private chat (admins only)\n/help — show this guide\n\nAdmins can follow PEPECARTEL and join Early Access through @${BOT_USERNAME}.`
+    ? `<b>CARTEL HQ BOT</b>\n\nCurrent group capabilities include community join welcomes with optional auto-delete, Telegram sticker-pack distribution and native sticker delivery. Additional community tools are in development.\n\n<b>Commands</b>\n/roadmap — see what's live and what's coming\n/mission &lt;X link&gt; — start a Social Mission (admins only)\n/mission close — close the active Social Mission (admins only)\n/missioncontrol — open this community's Mission Control (admins only)\n/mission manage — open Mission Control in a private chat (admins only)\n/help — show this guide\n\nAdmins can follow PEPECARTEL and get updates through @${BOT_USERNAME}.`
     : `<b>CARTEL HQ BOT • HELP</b>\n\n/start — open the Cartel HQ menu\n/roadmap — what's live and what's coming\n/help — show this guide\n\nSticker creation and workspace management currently happen through Cartel HQ beta workspaces. Public Cartel HQ web access will be added when ready.`;
 }
 async function ensureCommands(token: string) {
@@ -1931,7 +1931,7 @@ Deno.serve(async (req: Request) => {
       "🚀 Launch Watch &amp; official launch alerts",
       "🛡 Project verification",
       "",
-      "New to Cartel HQ? Join Early Access below. Already have an account? Connect your Telegram account in Cartel HQ, then connect this community from your workspace.",
+      "New to Cartel HQ? Get updates below. Already have an account? Connect your Telegram account in Cartel HQ, then connect this community from your workspace.",
     ].join("\n");
   };
   const accountFoundText = (groupTitle: string) => {
@@ -3930,9 +3930,9 @@ Deno.serve(async (req: Request) => {
           return json({ ok: true });
         }
         await touchUserContact(from, { source: "private_start", optedIn: true, cta: "early_access_clicked" });
-        await answerCallback(TELEGRAM_BOT_TOKEN, callback.id, "You're on the Cartel HQ Early Access list ✅");
+        await answerCallback(TELEGRAM_BOT_TOKEN, callback.id, "You're on the Cartel HQ updates list ✅");
         if (callback.message?.message_id) {
-          await editMessage(TELEGRAM_BOT_TOKEN, callbackChatId, Number(callback.message.message_id), `<b>You're on the Cartel HQ Early Access list ✅</b>\n\nWe'll let you know through @${BOT_USERNAME} as new Private Beta capabilities become available.\n\nFollow the PEPECARTEL ecosystem below while we build.`, betaKeyboard(false));
+          await editMessage(TELEGRAM_BOT_TOKEN, callbackChatId, Number(callback.message.message_id), `<b>You're on the Cartel HQ updates list ✅</b>\n\nWe'll let you know through @${BOT_USERNAME} as new capabilities become available.\n\nFollow the PEPECARTEL ecosystem below while we build.`, betaKeyboard(false));
         }
         return json({ ok: true });
       }
@@ -3947,7 +3947,7 @@ Deno.serve(async (req: Request) => {
         await answerCallback(TELEGRAM_BOT_TOKEN, callback.id, "Cartel HQ Sticker Tools");
         const messageText = linked?.user_id
           ? `<b>🎨 CARTEL HQ STICKER TOOLS</b>\n\nSticker Lab is live in your Cartel HQ beta workspace. You can create branded static sticker packs, publish them to Telegram, distribute one pack across multiple connected groups, and send native Telegram stickers.\n\nMore sticker and community tools are being added progressively.`
-          : `<b>🎨 CARTEL HQ STICKER TOOLS</b>\n\nAI Sticker Lab, Telegram sticker-pack publishing, native sticker delivery and multi-group distribution are live in Private Beta.\n\nPublic Cartel HQ access is not open yet. Join Early Access to be notified as access and new tools roll out.`;
+          : `<b>🎨 CARTEL HQ STICKER TOOLS</b>\n\nAI Sticker Lab, Telegram sticker-pack publishing, native sticker delivery and multi-group distribution are live.\n\nPublic Cartel HQ access is not open yet. Get Updates to be notified as access and new tools roll out.`;
         await sendMessage(TELEGRAM_BOT_TOKEN, callbackChatId, messageText, { parse_mode: "HTML", reply_markup: betaKeyboard(!linked?.user_id) });
         return json({ ok: true });
       }
@@ -5127,7 +5127,7 @@ Deno.serve(async (req: Request) => {
           return json({ ok: true });
         }
         await touchUserContact(from, { source: "group_roadmap", sourceChatId, sourceChatTitle: sourceContext.title, sourceChatType: sourceContext.type, optedIn: true, welcomeSent: true, cta: "early_access_group_clicked" });
-        await sendMessage(TELEGRAM_BOT_TOKEN, chatId, `<b>You're on the Cartel HQ Early Access list ✅</b>\n\nWe'll let you know through @${BOT_USERNAME} as new Private Beta capabilities become available.\n\nFollow the PEPECARTEL ecosystem below while we build.`, { parse_mode: "HTML", reply_markup: betaKeyboard(false) });
+        await sendMessage(TELEGRAM_BOT_TOKEN, chatId, `<b>You're on the Cartel HQ updates list ✅</b>\n\nWe'll let you know through @${BOT_USERNAME} as new capabilities become available.\n\nFollow the PEPECARTEL ecosystem below while we build.`, { parse_mode: "HTML", reply_markup: betaKeyboard(false) });
         return json({ ok: true });
       }
       if (!linked?.user_id) await touchUserContact(from, { source: "roadmap", sourceChatId, sourceChatTitle: sourceContext.title, sourceChatType: sourceContext.type, welcomeSent: true, cta: "roadmap_group_clicked" });

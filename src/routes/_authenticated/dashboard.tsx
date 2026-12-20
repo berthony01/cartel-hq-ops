@@ -341,8 +341,8 @@ function HqDashboard() {
       <PageHeader
         eyebrow="Command Center"
         title={workspace?.name ? `${workspace.name} HQ` : "Cartel HQ"}
-        description={workspace?.name ? "Launch readiness, community operations and creative deployment in one private operating view." : "Select or add a project to begin operating from CARTEL HQ."}
-        status="Private Beta"
+        description={workspace?.name ? "Launch readiness, community operations and creative deployment in one operating view." : "Select or add a project to begin operating from CARTEL HQ."}
+        status="Public"
       />
 
       {showOnboardingBanner ? (
