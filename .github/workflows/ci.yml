@@ -1,7 +1,10 @@
 # Cartel HQ CI, Phase 0 Batch 2, Dec 18 2026.
 # Blocking day one: typecheck and build.
-# Regression suite: advisory for the first counted baseline run, then
-# blocking with a named quarantine list (owner and reason per skip).
+# Regression suite: BLOCKING with named quarantine list below.
+# Baseline Dec 18 2026 local git clone mirror of CI: 62 pass, 42 fail, 104 total.
+# Quarantined scripts are skipped and counted separately. Remove a line only
+# when that script passes again. Owner for all: Flex. Reason: stale assertions
+# against current main, to be fixed in dedicated batches, not silently.
 # Lint: advisory with ratchet, historical debt, not fixed in Batch 2.
 # No secrets in this workflow. Dummy env placeholders only, so the build
 # never depends on the committed .env.
@@ -59,11 +62,13 @@ jobs:
       # read build output. Not in this loop by design:
       # scripts/mini-hq-b1-sql-local-test.sh (needs local Postgres),
       # partner reconcile helpers (not entry points), fork-tests.
-      - name: Regression scripts (advisory baseline)
-        continue-on-error: true
+      - name: Regression scripts (blocking, quarantined baseline)
         run: |
           pass=0; fail=0; : > /tmp/regression-results.txt
+          QUARANTINE="scripts/commercial-billing-regression.ts scripts/commercial-c3-miniapp-plan-regression.ts scripts/commercial-c3a-failclosed-regression.ts scripts/commercial-entitlements-regression.ts scripts/commercial-guards-regression.ts scripts/community-command-center-unification-regression.ts scripts/cost-accounting-phase1-regression.ts scripts/cost-accounting-phase2a-regression.ts scripts/cost-accounting-phase2b-regression.ts scripts/mission-control-group-launcher-regression.ts scripts/p2c2-launch-isolation-regression.ts scripts/partner-program-1a-regression.ts scripts/partner-program-1b-release-regression.ts scripts/pcart-l1-closure-regression.ts scripts/pcart-l2-draft-artifact-regression.ts scripts/pcart-l2-frozen-artifact-regression.ts scripts/pcart-production-p9-2-deployment-coordinator-regression.ts scripts/pcart-treasury-safe-create-regression.ts scripts/preview-server-bundle-regression.ts scripts/project-identity-gate-b-regression.ts scripts/project-identity-gate-regression.ts scripts/public-discovery-seo-regression.ts scripts/se15-mission-control-regression.ts scripts/se16-miniapp-auth-bridge-regression.ts scripts/se161-miniapp-ui-regression.ts scripts/se163r-rolling-mission-card-regression.ts scripts/se3-social-mission-telegram-regression.ts scripts/se4a-mission-command-regression.ts scripts/se4b-mission-lifecycle-pulse-regression.ts scripts/se5-social-mission-engine-regression.ts scripts/se6-step1-authoritative-regression.ts scripts/service-partner-track-regression.ts scripts/sp-a-managed-client-access-regression.ts scripts/sp-b0-commercial-core-regression.ts scripts/sp-b1-partner-inbox-regression.ts scripts/sp-b2-partner-launch-comms-regression.ts scripts/sp-b3-partner-group-broadcasts-regression.ts scripts/sp-b4-partner-community-management-regression.ts scripts/sp-b5-partner-sticker-tools-regression.ts scripts/sp-b6-partner-missions-regression.ts scripts/telegram-branding-regression.ts scripts/wallet-production-bundle-regression.ts"
+          skip=0
           for f in scripts/*-regression.ts; do
+            case " $QUARANTINE " in *" $f "*) skip=$((skip+1)); echo "SKIP quarantine $f" >> /tmp/regression-results.txt; continue;; esac
             if bun "$f" > /tmp/regression-one.log 2>&1; then
               pass=$((pass+1)); echo "PASS $f" >> /tmp/regression-results.txt
             else
@@ -78,16 +83,16 @@ jobs:
             fail=$((fail+1)); echo "FAIL $f" >> /tmp/regression-results.txt
             echo "::group::FAIL $f"; tail -30 /tmp/regression-one.log; echo "::endgroup::"
           fi
-          echo "REGRESSION BASELINE pass=$pass fail=$fail total=$((pass+fail))"
+          echo "REGRESSION BASELINE pass=$pass fail=$fail skip_quarantine=$skip total=$((pass+fail+skip))"
           grep '^FAIL' /tmp/regression-results.txt || true
           {
             echo "## Regression baseline"
-            echo "pass=$pass fail=$fail total=$((pass+fail))"
+            echo "pass=$pass fail=$fail skip_quarantine=$skip total=$((pass+fail+skip))"
             echo '```'
             grep '^FAIL' /tmp/regression-results.txt || echo "no failures"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          exit $fail
+          if [ "$fail" -gt 0 ]; then exit 1; fi
 
   lint:
     name: lint (advisory, historical debt)
@@ -109,9 +114,9 @@ jobs:
         run: |
           bun run lint > /tmp/lint.log 2>&1; code=$?
           tail -5 /tmp/lint.log
-            echo "LINT exit=$code"
+          echo "LINT exit=$code"
           {
-            echo "## Lint baseline (advisory)
+            echo "## Lint baseline (advisory)"
             echo '```'
             tail -5 /tmp/lint.log
             echo '```'
