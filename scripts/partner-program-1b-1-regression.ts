@@ -32,12 +32,15 @@ const srcFiles: string[] = [];
 const walkSrc = (d: string) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = `${d}/${e.name}`; if (e.isDirectory()) walkSrc(p); else if (/\.(ts|tsx)$/.test(e.name)) srcFiles.push(p); } };
 walkSrc("src"); walkSrc("backend-source"); walkSrc("supabase/functions");
 const betaWord = new RegExp("\\b" + "beta" + "\\b", "i");
-const positioning = new RegExp("private " + "beta|live " + "beta|beta workspace|limited[^.]{0,30}beta|invite-only|waitlist|early access|access is not open", "i");
-const offenders = srcFiles.filter((f) => !f.endsWith("PartnerAdminSection.tsx") && (positioning.test(read(f)) || (f.startsWith("src/") && betaWord.test(read(f)))));
+const positioning = new RegExp("private " + "beta|live " + "beta|beta (workspace|program|access|phase|launch)|\\bin " + "beta\\b|limited.{0,30}beta|\\binvite[- ]only|\\bwait[- ]?list|\\bearly[- ]access|access is not open", "i");
+const scanText = (f: string) => f.endsWith("PartnerAdminSection.tsx")
+  ? read(f).split("\n").filter((l) => !/stalePositioning|old beta wording|beta or invite-only/.test(l)).join("\n")
+  : read(f);
+const offenders = srcFiles.filter((f) => positioning.test(scanText(f)) || (f.startsWith("src/") && betaWord.test(scanText(f))));
 check("L-6g no beta or invite-only positioning in user-facing source", offenders.length === 0, offenders.join(", "));
 const guardSrc = read("src/components/cartel/PartnerAdminSection.tsx");
 check("L-6h stored draft stale wording seeds canonical, saves nothing, blocks activation",
-  /stalePositioning/.test(guardSrc) && /early access/.test(guardSrc)
+  /stalePositioning/.test(guardSrc) && /beta\|invite\[- \]only\|wait\[- \]\?list\|early\[- \]access/.test(guardSrc)
   && /draft && !stalePositioning/.test(guardSrc)
   && /SERVICE_PARTNER_AGREEMENT_V2_TEXT, disclosure: SERVICE_PARTNER_DISCLOSURE/.test(guardSrc)
   && /draftCanonical = !!draft && draft\.agreement_text === SERVICE_PARTNER_AGREEMENT_V2_TEXT/.test(guardSrc)
