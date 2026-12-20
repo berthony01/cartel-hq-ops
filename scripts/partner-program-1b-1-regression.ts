@@ -23,7 +23,7 @@ check("L-5 confirm phrase exact", activationConfirmPhrase("terms", 2) === "ACTIV
 check("L-6 exact operator + Texas sole proprietor", /Berthony Petit Frere/.test(all) && /individual operating as a Texas sole proprietor/.test(all));
 check("L-6a brands are not legal entities or registered DBAs", /Pepe Cartel and CARTEL HQ are brand and product names/.test(all) && /not separate legal entities or registered DBAs/.test(all));
 check("L-6b no LLC/corporation claim", !/Berthony Petit Frere[^\n]*(LLC|Inc\.?|Ltd\.?|Corporation)|(?:Pepe Cartel|CARTEL HQ)[^\n]*(LLC|Inc\.?|Ltd\.?|Corporation)/i.test(all));
-check("L-6c limited U.S. beta", /limited United States beta/.test(all) && !/worldwide availability/i.test(all));
+check("L-6c public platform, limited availability", /public platform/.test(all) && /limited by location, plan, or approval/.test(all) && !/worldwide availability/i.test(all) && !/\bbeta\b/i.test(all));
 check("L-6d exact support and legal contacts", /support@pepecartelhq\.com/.test(all) && /legal@pepecartelhq\.com/.test(all));
 check("L-6e no mailing address", !/mailing address|postal address/i.test(all));
 check("L-6f Texas dispute process", /laws of the State of Texas/.test(all) && /30 days for a good-faith informal resolution process/.test(all) && /court of competent jurisdiction in Texas/.test(all) && !/mandatory arbitration|class-action waiver/i.test(all));
@@ -41,7 +41,7 @@ check("L-12a privacy makes no unenforced deletion deadline", /do not promise a f
 const pa = policyContent(DORMANT_AFFILIATE_AGREEMENT_DRAFT); // dormant Affiliate terms preserved (not published)
 const spa = policyContent(POLICY_DRAFTS.partner_agreement);
 for (const [k, re] of Object.entries({
-  operator: /Berthony Petit Frere/, soleProp: /Texas sole proprietor/, brand: /brand and product names/, usBeta: /United States beta/,
+  operator: /Berthony Petit Frere/, soleProp: /Texas sole proprietor/, brand: /brand and product names/, publicPlatform: /public platform[\s\S]*limited by location or approval/,
   noFee: /no fee to apply or to be approved/i, noPurchase: /no CARTEL HQ purchase is required for approval/, independent: /independent business/,
   noEmployment: /employment, agency, legal partnership, joint venture, franchise or fiduciary/, noPay: /does not pay Service Partners/,
   noLeads: /lead, client, sales territory or earnings guarantee/, direct: /pays the Operator directly/, noResell: /may not resell, sublicense, bundle, mark up/,
