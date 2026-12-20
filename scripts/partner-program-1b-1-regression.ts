@@ -24,17 +24,24 @@ check("L-6 exact operator + Texas sole proprietor", /Berthony Petit Frere/.test(
 check("L-6a brands are not legal entities or registered DBAs", /Pepe Cartel and CARTEL HQ are brand and product names/.test(all) && /not separate legal entities or registered DBAs/.test(all));
 check("L-6b no LLC/corporation claim", !/Berthony Petit Frere[^\n]*(LLC|Inc\.?|Ltd\.?|Corporation)|(?:Pepe Cartel|CARTEL HQ)[^\n]*(LLC|Inc\.?|Ltd\.?|Corporation)/i.test(all));
 check("L-6c public platform, limited availability", /public platform/.test(all) && /limited by location, plan, or approval/.test(all) && !/worldwide availability/i.test(all) && !/\bbeta\b/i.test(all));
-// Public lock, signed-in surfaces included: no beta or invite-only
-// positioning anywhere in user-facing source. The partner admin guard
-// pattern itself is excluded and asserted separately.
+// Public lock, signed-in surfaces and bot copy included: no beta,
+// invite-only, waitlist, or early-access positioning in user-facing
+// source across the web app and both function trees. The partner admin
+// guard pattern itself is excluded and asserted separately.
 const srcFiles: string[] = [];
 const walkSrc = (d: string) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = `${d}/${e.name}`; if (e.isDirectory()) walkSrc(p); else if (/\.(ts|tsx)$/.test(e.name)) srcFiles.push(p); } };
-walkSrc("src");
+walkSrc("src"); walkSrc("backend-source"); walkSrc("supabase/functions");
 const betaWord = new RegExp("\\b" + "beta" + "\\b", "i");
-const positioning = new RegExp("private " + "beta|live " + "beta|invite-only|waitlist-only", "i");
-const offenders = srcFiles.filter((f) => !f.endsWith("PartnerAdminSection.tsx") && (betaWord.test(read(f)) || positioning.test(read(f))));
+const positioning = new RegExp("private " + "beta|live " + "beta|beta workspace|limited[^.]{0,30}beta|invite-only|waitlist|early access|access is not open", "i");
+const offenders = srcFiles.filter((f) => !f.endsWith("PartnerAdminSection.tsx") && (positioning.test(read(f)) || (f.startsWith("src/") && betaWord.test(read(f)))));
 check("L-6g no beta or invite-only positioning in user-facing source", offenders.length === 0, offenders.join(", "));
-check("L-6h stored draft beta wording is never seeded as current terms", /stalePositioning/.test(read("src/components/cartel/PartnerAdminSection.tsx")));
+const guardSrc = read("src/components/cartel/PartnerAdminSection.tsx");
+check("L-6h stored draft stale wording seeds canonical, saves nothing, blocks activation",
+  /stalePositioning/.test(guardSrc) && /early access/.test(guardSrc)
+  && /draft && !stalePositioning/.test(guardSrc)
+  && /SERVICE_PARTNER_AGREEMENT_V2_TEXT, disclosure: SERVICE_PARTNER_DISCLOSURE/.test(guardSrc)
+  && /draftCanonical = !!draft && draft\.agreement_text === SERVICE_PARTNER_AGREEMENT_V2_TEXT/.test(guardSrc)
+  && /termsComplete = draftCanonical/.test(guardSrc));
 check("L-6d exact support and legal contacts", /support@pepecartelhq\.com/.test(all) && /legal@pepecartelhq\.com/.test(all));
 check("L-6e no mailing address", !/mailing address|postal address/i.test(all));
 check("L-6f Texas dispute process", /laws of the State of Texas/.test(all) && /30 days for a good-faith informal resolution process/.test(all) && /court of competent jurisdiction in Texas/.test(all) && !/mandatory arbitration|class-action waiver/i.test(all));

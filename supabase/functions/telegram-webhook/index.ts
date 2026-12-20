@@ -14,10 +14,10 @@ const TG_BASE = "https://api.telegram.org";
 const BOT_USERNAME = "PepeCartelHQBot";
 const PEPECARTEL_TELEGRAM = "https://t.me/PEPECARTELPORTAL";
 const PEPECARTEL_X = "https://x.com/PEPECARTELTOKEN";
-const PEPECARTEL_WEBSITE = "https://pepecartelcommunity.com/?utm_source=telegram&utm_medium=bot&utm_campaign=cartel_hq_private_beta";
+const PEPECARTEL_WEBSITE = "https://pepecartelcommunity.com/?utm_source=telegram&utm_medium=bot&utm_campaign=cartel_hq";
 const GROUP_INSTALL_URL = `https://t.me/${BOT_USERNAME}?startgroup&admin=change_info`;
 const WELCOME_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
-const BOT_PROFILE_DESCRIPTION = "🐸 Welcome to CARTEL HQ\n\nThe Telegram command bot for the growing PEPECARTEL ecosystem.\n\nCreate and publish community stickers, connect Telegram groups, access Cartel HQ tools, and get early access to new features being built for crypto communities.\n\nTap Start to choose what you want to do.";
+const BOT_PROFILE_DESCRIPTION = "🐸 Welcome to CARTEL HQ\n\nThe Telegram command bot for the growing PEPECARTEL ecosystem.\n\nCreate and publish community stickers, connect Telegram groups, access Cartel HQ tools, and get updates on new features being built for crypto communities.\n\nTap Start to choose what you want to do.";
 const BOT_SHORT_DESCRIPTION = "PEPECARTEL's Cartel HQ bot for stickers, community tools, group connections and launch tools.";
 let commandsConfiguredAt = 0;
 let profileConfiguredAt = 0;
@@ -533,7 +533,7 @@ function roadmapText() {
 • X missions
 • Stickers, Brand Kit, Asset Vault, motion stickers and Sticker Drops
 • Free / Pro billing interfaces
-• Service Partner applications (limited U.S. beta)
+• Service Partner applications
 • Cartel Network and Help Center
 
 Some delivered areas still have runtime closeout checks in progress.
@@ -568,7 +568,7 @@ Launch Watch is opt-in and can be muted or stopped. Deployment verification conf
 function helpText(isGroup: boolean) {
   return isGroup
     ? `<b>CARTEL HQ BOT</b>\n\nCurrent group capabilities include community join welcomes with optional auto-delete, Telegram sticker-pack distribution and native sticker delivery. Additional community tools are in development.\n\n<b>Commands</b>\n/roadmap — see what's live and what's coming\n/mission &lt;X link&gt; — start a Social Mission (admins only)\n/mission close — close the active Social Mission (admins only)\n/missioncontrol — open this community's Mission Control (admins only)\n/mission manage — open Mission Control in a private chat (admins only)\n/help — show this guide\n\nAdmins can follow PEPECARTEL and get updates through @${BOT_USERNAME}.`
-    : `<b>CARTEL HQ BOT • HELP</b>\n\n/start — open the Cartel HQ menu\n/roadmap — what's live and what's coming\n/help — show this guide\n\nSticker creation and workspace management currently happen through Cartel HQ beta workspaces. Public Cartel HQ web access will be added when ready.`;
+    : `<b>CARTEL HQ BOT • HELP</b>\n\n/start — open the Cartel HQ menu\n/roadmap — what's live and what's coming\n/help — show this guide\n\nSticker creation and workspace management happen through your Cartel HQ workspace. Cartel HQ is public, some features limited by location, plan, or approval.`;
 }
 async function ensureCommands(token: string) {
   if (Date.now() - commandsConfiguredAt < 6 * 60 * 60 * 1000) return;
@@ -4379,8 +4379,8 @@ Deno.serve(async (req: Request) => {
         if (!linked?.user_id) await touchUserContact(from, { source: "private_start", cta: "sticker_tools_clicked" });
         await answerCallback(TELEGRAM_BOT_TOKEN, callback.id, "Cartel HQ Sticker Tools");
         const messageText = linked?.user_id
-          ? `<b>🎨 CARTEL HQ STICKER TOOLS</b>\n\nSticker Lab is live in your Cartel HQ beta workspace. You can create branded static sticker packs, publish them to Telegram, distribute one pack across multiple connected groups, and send native Telegram stickers.\n\nMore sticker and community tools are being added progressively.`
-          : `<b>🎨 CARTEL HQ STICKER TOOLS</b>\n\nAI Sticker Lab, Telegram sticker-pack publishing, native sticker delivery and multi-group distribution are live.\n\nPublic Cartel HQ access is not open yet. Get Updates to be notified as access and new tools roll out.`;
+          ? `<b>🎨 CARTEL HQ STICKER TOOLS</b>\n\nSticker Lab is live in your Cartel HQ workspace. You can create branded static sticker packs, publish them to Telegram, distribute one pack across multiple connected groups, and send native Telegram stickers.\n\nMore sticker and community tools are being added progressively.`
+          : `<b>🎨 CARTEL HQ STICKER TOOLS</b>\n\nAI Sticker Lab, Telegram sticker-pack publishing, native sticker delivery and multi-group distribution are live.\n\nCartel HQ is public. Get Updates to be notified as new tools roll out.`;
         await sendMessage(TELEGRAM_BOT_TOKEN, callbackChatId, messageText, { parse_mode: "HTML", reply_markup: betaKeyboard(!linked?.user_id) });
         return json({ ok: true });
       }

@@ -145,7 +145,7 @@ function PartnerAdminInner() {
   // Public lock: a stored draft carrying old beta or invite-only wording is
   // never shown as current terms. The form seeds the canonical public text
   // instead. Nothing is saved until the owner chooses Save.
-  const stalePositioning = !!draft && /\b(beta|invite-only|waitlist-only)\b/i.test(`${draft.agreement_text ?? ""}\n${draft.disclosure_text ?? ""}`);
+  const stalePositioning = !!draft && /\b(beta|invite-only|waitlist|early access)\b/i.test(`${draft.agreement_text ?? ""}\n${draft.disclosure_text ?? ""}`);
   const seeded = draft && !stalePositioning
     ? { agreement: draft.agreement_text ?? "", disclosure: draft.disclosure_text ?? "" }
     : { agreement: SERVICE_PARTNER_AGREEMENT_V2_TEXT, disclosure: SERVICE_PARTNER_DISCLOSURE };
