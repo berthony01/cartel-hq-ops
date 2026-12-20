@@ -259,7 +259,7 @@ function OnboardingPage() {
         eyebrow="Guided setup"
         title="Get your project running"
         description="One checklist, in order, matching your Home page. Each step opens where the work happens and progress updates live."
-        status="Private Beta"
+        status="Public"
       />
 
       {workspaceId && !setupQuery.isPending && !setupQuery.isError && setupQuery.data?.launchPathAvailable ? (

@@ -339,7 +339,7 @@ function StickerLabHome() {
         eyebrow="Module 01"
         title="Make Stickers"
         description="Design a branded sticker pack, generate it with verified transparency, review it, then publish one Telegram sticker set and send it to your communities."
-        status="Live Beta"
+        status="Live"
         actions={<div className="hidden sm:block">{newPackLink}</div>}
       />
 

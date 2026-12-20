@@ -210,7 +210,7 @@ function PartnersPage() {
 
       <div role="note" className="flex min-w-0 flex-wrap items-center gap-2 rounded-md border border-border-subtle bg-surface/60 px-4 py-3 text-xs leading-relaxed text-muted-foreground sm:text-sm">
         <StatusBadge tone="muted">Affiliate · {affiliateOpen ? "Open" : "Deferred / Closed"}</StatusBadge>
-        <span>The Affiliate Program is {affiliateOpen ? "open under the active terms." : "not open and is planned for a later phase. No commission or referral offer is active."}</span>
+        <span>The Affiliate Program is{" "}{affiliateOpen ? "open under the active terms." : "not open and is planned for a later phase. No commission or referral offer is active."}</span>
       </div>
 
       {showAffiliate ? (

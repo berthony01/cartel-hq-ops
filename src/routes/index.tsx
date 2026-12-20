@@ -200,7 +200,7 @@ function LandingPage() {
               Free to start · no credit card
             </p>
             <h1 className="mt-5 font-display text-5xl uppercase leading-[0.95] tracking-wide text-foreground sm:text-7xl">
-              The command center for your <span className="text-gold">crypto launch</span>
+              The command center for your{" "}<span className="text-gold">crypto launch</span>
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               Project identity, launch execution, Telegram community operations, launch

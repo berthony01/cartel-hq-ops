@@ -18,7 +18,7 @@ for (const [gate, status] of [
   ["Mailing address", "DEFERRED"],
   ["Jurisdiction / entity posture", "PASS — individual Texas sole proprietor"],
   ["Support / legal email", "PENDING DNS VERIFICATION"],
-  ["Limited U.S. beta confirmation", "PASS"],
+  ["Public platform confirmation, limited by location, plan, or approval", "PASS"],
   ["Attorney review: Terms, Privacy, Refund Policy, Partner Agreement, disclaimers", "NOT OBTAINED"],
   ["CPA review: Texas sales-tax treatment and Stripe Tax decision", "PENDING"],
   ["Privacy / subprocessor / data-transfer review", "NOT OBTAINED"],
